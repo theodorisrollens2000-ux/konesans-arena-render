@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="challenge-result-page">
+    <div class="result-card {% if registration.position == 1 %}result-gold{% elif registration.position == 2 %}result-silver{% elif registration.position == 3 %}result-bronze{% endif %}">
+        <div class="result-emoji">
+            {% if registration.position == 1 %}🏆
+            {% elif registration.position == 2 %}🥈
+            {% elif registration.position == 3 %}🥉
+            {% else %}💪
+            {% endif %}
+        </div>
+        <h1 class="result-title">
+            {% if registration.position == 1 %}Félicitations! Ou se champion an!
+            {% elif registration.position == 2 %}Bravo! 2yèm plas!
+            {% elif registration.position == 3 %}3yèm plas! Kenbe l!
+            {% else %}Ou patisipe. Respect!
+            {% endif %}
+        </h1>
+
+        {% if registration.prize_won %}
+        <div class="prize-won">
+            🎁 Ou genyen <strong>{{ registration.prize_won }} G</strong>!
+        </div>
+        {% endif %}
+
+        <div class="result-score">
+            <span class="score-big">{{ registration.score|default:0 }}</span>
+            <span class="score-divider">/</span>
+            <span class="score-total">{{ registration.total_questions }}</span>
+        </div>
+
+        {% if registration.position %}
+        <div class="result-position">Pozisyon: #{{ registration.position }}</div>
+        {% endif %}
+
+        <div class="share-buttons">
+            {% with share_msg="M fè "|add:registration.score|stringformat:"i"|add:"/"|add:registration.total_questions|stringformat:"i"|add:" nan "|add:tournament.title|add:"! Konesans Battle" %}
+            <a href="https://api.whatsapp.com/send?text={{ share_msg }}" target="_blank" class="btn btn-whatsapp">
+                📱 Pataje sou WhatsApp
+            </a>
+            {% endwith %}
+        </div>
+
+        <div class="result-actions">
+            <a href="{% url 'tournament_detail' slug=tournament.slug %}" class="btn btn-primary">Wè classement</a>
+            <a href="{% url 'home' %}" class="btn btn-outline">Jwe gratis</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

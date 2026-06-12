@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="payment-confirmation payment-page">
+    <div class="result-card payment-card">
+        <div class="result-emoji">📩</div>
+        <h1 class="result-title">Enskripsyon an resevwa!</h1>
+        <p class="result-subtitle">
+            <strong>{{ registration.player_name }}</strong>, enskripsyon w pou <strong>{{ tournament.title }}</strong> te byen anrejistre.
+        </p>
+
+        <div class="payment-details">
+            <div class="pd-row">
+                <span>Montan</span>
+                <strong>{{ tournament.entry_fee }} G</strong>
+            </div>
+            <div class="pd-row">
+                <span>Metòd</span>
+                <strong>{{ registration.get_payment_method_display }}</strong>
+            </div>
+            <div class="pd-row">
+                <span>Referans</span>
+                <strong>{{ registration.payment_reference|default:"-" }}</strong>
+            </div>
+            <div class="pd-row">
+                <span>Stat</span>
+                <strong class="text-warning">⏳ Ap tann verifikasyon</strong>
+            </div>
+        </div>
+
+        <div class="payment-waiting">
+            <p>🗓️ Tounwa a pral dewoule <strong>{{ tournament.date_event|date:"l d F Y - H:i" }}</strong>.</p>
+            <p>N ap verifye paieman w byento. Ou pral resevwa yon notification.</p>
+        </div>
+
+        <div class="result-actions">
+            <a href="{% url 'tournament_detail' slug=tournament.slug %}" class="btn btn-primary">Wè paj tounwa a</a>
+            <a href="{% url 'home' %}" class="btn btn-outline">Retounen akèy</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

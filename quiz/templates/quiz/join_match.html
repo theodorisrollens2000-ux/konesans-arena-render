@@ -1,0 +1,249 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="inside-page join-page">
+  <div class="card join-card">
+    <div class="challenge-vs">🏆</div>
+    <h1 class="challenge-title">{{ match.title }}</h1>
+    <p class="challenge-desc">Pa {{ match.organizer.user.username }} • {{ match.total_questions }} kesyon 👥 {{ match.approved_count }}/{{ match.max_participants }}</p>
+
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-bottom:16px;">
+      {% if match.theme %}<span>🎯 {{ match.get_theme_display }}</span>{% endif %}
+      {% if match.category %}<span>📂 {{ match.category.icon }} {{ match.category.name }}</span>{% endif %}
+      <span>⏱ {{ match.quiz_duration_minutes }} minit</span>
+    </div>
+    {% if match.rules %}
+    <div style="font-size:13px;color:var(--muted);margin-bottom:16px;padding:8px;background:rgba(255,255,255,0.03);border-radius:8px;">
+      <strong>📜 Règleman:</strong> {{ match.rules|linebreaksbr }}
+    </div>
+    {% endif %}
+
+    <div style="padding:12px;background:rgba(255,209,102,0.06);border-radius:10px;margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <span style="font-size:14px;color:var(--muted);">💳 Pri patisipasyon:</span>
+        {% if match.entry_fee > 0 %}
+          <span style="font-size:24px;font-weight:900;color:var(--gold);">{{ match.entry_fee }} G</span>
+        {% else %}
+          <span style="font-size:18px;font-weight:700;color:var(--success);">GRATIS</span>
+        {% endif %}
+      </div>
+      {% if match.entry_fee > 0 %}
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:12px;text-align:center;font-size:12px;">
+        <div style="background:rgba(255,209,102,0.1);padding:8px;border-radius:8px;">
+          <div style="font-size:18px;">🥇</div>
+          <div style="font-weight:700;color:var(--gold);">{{ match.first_prize_pct }}% ~ {{ match.first_prize|floatformat:0 }} G</div>
+          <div style="color:var(--muted);">1ye pri</div>
+        </div>
+        <div style="background:rgba(255,209,102,0.06);padding:8px;border-radius:8px;">
+          <div style="font-size:18px;">🥈</div>
+          <div style="font-weight:700;color:#c0c0c0;">{{ match.second_prize_pct }}% ~ {{ match.second_prize|floatformat:0 }} G</div>
+          <div style="color:var(--muted);">2yèm pri</div>
+        </div>
+        <div style="background:rgba(255,209,102,0.04);padding:8px;border-radius:8px;">
+          <div style="font-size:18px;">🥉</div>
+          <div style="font-weight:700;color:#cd7f32;">{{ match.third_prize_pct }}% ~ {{ match.third_prize|floatformat:0 }} G</div>
+          <div style="color:var(--muted);">3yèm pri</div>
+        </div>
+      </div>
+      <p style="font-size:11px;color:var(--muted);margin-top:8px;border-top:1px solid rgba(255,255,255,0.05);padding-top:8px;">
+        💳 Ou peye frè patisipasyon an sou platfòm nan. Apre rezilta yo soti, prim yo distribiye selon classement lan.
+      </p>
+      {% endif %}
+    </div>
+    {% if match.age_limit %}
+    <div style="margin-bottom:12px;font-size:12px;color:var(--muted);padding:6px 12px;background:rgba(255,68,68,0.06);border-radius:8px;text-align:center;">
+      🔞 Limit laj: {{ match.age_limit }} ane + sèlman
+    </div>
+    {% endif %}
+
+    {% if match.status == 'pending' or match.status == 'ready' or match.status == 'in_progress' %}
+    <div style="display:flex;gap:6px;justify-content:center;margin-bottom:16px;font-size:12px;">
+      <span style="padding:4px 10px;border-radius:6px;background:rgba(255,209,102,0.08);">🚀 Ouvè {{ match.scheduled_at|date:"H:i" }}</span>
+      <span style="padding:4px 10px;border-radius:6px;background:rgba(255,68,68,0.08);">🔴 Fèmen {{ match.close_at|date:"H:i" }}</span>
+      <span style="padding:4px 10px;border-radius:6px;background:rgba(6,208,160,0.08);">📊 Klasman {{ match.results_at|date:"H:i" }}</span>
+    </div>
+    {% if match.status == 'pending' or match.status == 'ready' %}
+    <div id="countdown-container" style="text-align:center;margin-bottom:20px;">
+      <div id="reminder-log" style="margin-bottom:12px;min-height:24px;"></div>
+      <div style="font-size:14px;color:var(--muted);margin-bottom:8px;">⏱ Match la ap kòmanse nan:</div>
+      <div id="countdown" style="font-size:48px;font-weight:900;color:var(--accent);font-variant-numeric:tabular-nums;">--:--:--</div>
+      <div style="display:flex;gap:8px;justify-content:center;margin-top:8px;font-size:11px;color:var(--muted);">
+        <span>📢 30min</span>
+        <span>• 20min</span>
+        <span>• 10min</span>
+        <span>• 5min</span>
+        <span>• 🚀 Kòmanse!</span>
+      </div>
+    </div>
+    {% endif %}
+    {% endif %}
+
+    {% if match.status == 'pending' and match.close_at and now > match.close_at %}
+    <div style="padding:16px;background:rgba(255,209,102,0.06);border-radius:12px;margin-bottom:20px;text-align:center;">
+      <div style="font-size:32px;margin-bottom:8px;">⏳</div>
+      <h2 style="font-size:18px;font-weight:800;">Match la fèmen!</h2>
+      <p style="color:var(--muted);">Klasman an ap soti a {{ match.results_at|date:"H:i" }}.</p>
+    </div>
+    {% endif %}
+
+    {% if match.status == 'in_progress' %}
+    <div id="live-timer" style="padding:16px;background:rgba(6,208,160,0.08);border-radius:12px;border:1px solid rgba(6,208,160,0.2);margin-bottom:20px;text-align:center;">
+      <div style="font-size:32px;margin-bottom:8px;">🔴</div>
+      <h2 style="font-size:18px;font-weight:800;color:var(--success);">Match la ap dewoule!</h2>
+      <div id="countdown-close" style="font-size:28px;font-weight:900;color:var(--danger);font-variant-numeric:tabular-nums;margin:8px 0;">--:--</div>
+      <p style="color:var(--muted);font-size:13px;">rete pou fèmen</p>
+      <p style="color:var(--muted);font-size:14px;margin-top:8px;">Antre non w pou jwe kounye a.</p>
+    </div>
+    <script>
+    (function(){
+      const closeAt = new Date("{{ match.close_at|date:'c' }}").getTime();
+      function tickClose(){
+        const diff = closeAt - Date.now();
+        if(diff <= 0){ document.getElementById('countdown-close').textContent = '00:00'; return; }
+        const m = Math.floor(diff/60000);
+        const s = Math.floor((diff%60000)/1000);
+        document.getElementById('countdown-close').textContent =
+          String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+      }
+      tickClose();
+      setInterval(tickClose,1000);
+    })();
+    </script>
+    {% endif %}
+    <div style="margin-bottom:16px;font-size:12px;color:var(--muted);padding:10px;background:rgba(255,255,255,0.02);border-radius:8px;">
+      <strong>📊 Rejim klasman:</strong> Pi wo nòt la genyen. Si egalite, sa ki pi rapid la monte pi wo a.<br>
+      <span style="opacity:0.6;">Règleman sa a pa ka chanje apre match la fini.</span>
+    </div>
+    <form method="POST">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="play">
+      <div class="form-group">
+        <label for="player_name">Non w (kòm w te enskri a)</label>
+        <input type="text" name="player_name" id="player_name" placeholder="Antre non w..." required maxlength="100" value="{{ player_lookup|default:'' }}">
+      </div>
+      <button type="submit" class="btn btn-primary btn-lg">🎮 Jwe kounye a</button>
+    </form>
+    {% if match.status == 'completed' %}
+    <div style="padding:24px;background:rgba(255,209,102,0.06);border-radius:12px;border:1px solid rgba(255,209,102,0.15);margin-bottom:20px;text-align:center;">
+      <div style="font-size:48px;margin-bottom:8px;">🏁</div>
+      <h2 style="font-size:20px;font-weight:800;margin-bottom:8px;">Match la fini!</h2>
+      {% if match.champion %}
+      <p>👑 Champion: <strong style="color:var(--gold);">{{ match.champion.player_name }}</strong> — {{ match.champion.score }}/{{ match.champion.total_questions }}</p>
+      {% endif %}
+      <form method="POST" style="margin-top:16px;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="play">
+        <div style="display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;">
+          <input type="text" name="player_name" placeholder="Non w pou wè rezilta w..." style="flex:1;min-width:150px;padding:12px;border-radius:10px;border:2px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.04);color:#fff;font-family:inherit;">
+          <button type="submit" class="btn btn-outline" style="white-space:nowrap;">📊 Wè rezilta m</button>
+        </div>
+      </form>
+    </div>
+    {% endif %}
+
+    {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    {% if registered %}
+    <div style="padding:24px;background:rgba(6,208,160,0.06);border-radius:12px;border:1px solid rgba(6,208,160,0.15);">
+      <div style="font-size:48px;margin-bottom:12px;">✅</div>
+      <h2 style="font-size:20px;font-weight:800;margin-bottom:8px;">W enskri!</h2>
+      <p style="color:var(--muted);">Ou anrejistre kòm <strong>{{ player_name }}</strong>. Admin ap valide enskripsyon an.</p>
+      <div style="margin-top:12px;padding:10px;background:rgba(255,255,255,0.04);border-radius:8px;">
+        <p style="font-size:12px;color:var(--muted);margin-bottom:4px;">🔗 Lien inik ou (pa pèdi l):</p>
+        <input type="text" value="{{ unique_link }}" readonly onclick="this.select();" style="width:100%;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.03);color:#fff;font-family:monospace;font-size:12px;">
+        <p style="font-size:11px;color:var(--muted);margin-top:4px;">Se ou sèl ki kapab jwe ak lien sa a. Yo pa ka itilize l 2 fwa.</p>
+      </div>
+    </div>
+    {% elif match.status == 'pending' or match.status == 'ready' %}
+    <form method="POST">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="register">
+      <div class="form-group">
+        <label for="player_name">Non w (kòm w ap parèt la)</label>
+        <input type="text" name="player_name" id="player_name" placeholder="Antre non w..." required maxlength="100">
+        <small style="color:var(--muted);font-size:12px;">Se non sa a ap parèt nan classement la. Si gen sponsor, yo ka rekonpanse w.</small>
+      </div>
+      <div class="form-group">
+        <label for="email">Imèl (oupsyonèl)</label>
+        <input type="email" name="email" id="email" placeholder="egzanp@gmail.com" maxlength="254">
+      </div>
+      <div class="form-group">
+        <label for="phone">Nimewo telefòn (oupsyonèl)</label>
+        <input type="text" name="phone" id="phone" placeholder="+509 ..." maxlength="20">
+      </div>
+      {% if match.access_code %}
+      <div class="form-group">
+        <label for="access_code">Kòd aksè</label>
+        <input type="text" name="access_code" id="access_code" placeholder="Antre kòd la..." required>
+      </div>
+      {% endif %}
+      <button type="submit" class="btn btn-primary btn-lg">📝 Enskri kounye a</button>
+    </form>
+    {% elif match.status == 'expired' %}
+    <div class="empty-state"><p>⏰ Match sa a ekspire paske yo pa te lanse l.</p></div>
+    {% endif %}
+
+    <div style="margin-top:24px;padding:12px;border-top:1px solid rgba(255,255,255,0.06);font-size:11px;color:var(--muted);text-align:center;">
+      <p style="margin-bottom:4px;">⚖️ Konesans Arena se yon konpetisyon konesans. Platfòm nan verifye peman yo, kalkile classement lan, epi distribisyon prim yo fèt apre rezilta yo.</p>
+      <p style="opacity:0.6;">Konkou sa a pa yon jwèt aza. Se yon konpetisyon konesans ki respekte règleman yo.</p>
+    </div>
+    <p style="margin-top:20px;font-size:12px;color:var(--muted);text-align:center;">🎯 Bay non w paske sponsor yo ka deside rekonpanse ganyan yo.</p>
+  </div>
+</div>
+
+{% if match.status == 'pending' or match.status == 'ready' %}
+<script>
+(function() {
+  const scheduledAt = new Date("{{ match.scheduled_at|date:'c' }}").getTime();
+  const countdownEl = document.getElementById('countdown');
+  const reminderLog = document.getElementById('reminder-log');
+  const milestones = [1800, 1200, 600, 300]; // 30min, 20min, 10min, 5min in seconds
+  let shown = new Set();
+
+  function showReminder(msg, emoji) {
+    const d = document.createElement('div');
+    d.style.cssText = 'padding:8px 12px;background:rgba(255,209,102,0.1);border-radius:8px;margin-bottom:6px;font-size:13px;font-weight:600;animation:cardIn 0.4s ease;';
+    d.innerHTML = `${emoji} ${msg}`;
+    reminderLog.appendChild(d);
+  }
+
+  function tick() {
+    const now = Date.now();
+    const diff = Math.max(0, scheduledAt - now);
+    const totalSec = Math.floor(diff / 1000);
+
+    if (totalSec <= 0) {
+      countdownEl.textContent = '🚀 Kounye a!';
+      countdownEl.style.color = 'var(--success)';
+      setTimeout(() => { location.reload(); }, 3000);
+      return;
+    }
+
+    const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+    const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+    const s = String(totalSec % 60).padStart(2, '0');
+    countdownEl.textContent = `${h}:${m}:${s}`;
+
+    if (totalSec <= 5) countdownEl.style.color = 'var(--danger)';
+
+    // Check milestones
+    for (const ms of milestones) {
+      if (totalSec <= ms && totalSec > ms - 2 && !shown.has(ms)) {
+        shown.add(ms);
+        const minLeft = Math.floor(ms / 60);
+        if (ms === 300) showReminder('5 minit rete!', '⏰');
+        else if (ms === 600) showReminder('10 minit rete!', '⏰');
+        else if (ms === 1200) showReminder('20 minit rete!', '⏰');
+        else if (ms === 1800) showReminder('30 minit rete!', '📢');
+      }
+    }
+
+    requestAnimationFrame(tick);
+  }
+
+  tick();
+})();
+</script>
+{% endif %}
+{% endblock %}

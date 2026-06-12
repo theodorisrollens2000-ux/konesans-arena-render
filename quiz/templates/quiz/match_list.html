@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="inside-page list-page">
+  <div class="page-header">
+    <h1 class="page-title">🎮 Antre nan yon Room</h1>
+    <p class="page-subtitle">Chwazi yon konkou pou patisipe epi genyen prim.</p>
+  </div>
+
+  {% if matches %}
+  <div class="list-stack">
+    {% for m in matches %}
+    <a href="{% url 'join_match' slug=m.slug %}" class="room-card-lg">
+      <div class="room-card-header">
+        <span class="room-card-title">{{ m.title }}</span>
+        <span class="badge badge-open">Enskripsyon ouvè</span>
+      </div>
+      <div class="room-card-organizer">👤 {{ m.organizer.user.username }}</div>
+      <div class="room-card-meta" style="margin-bottom:8px;">
+        {% if m.entry_fee > 0 %}
+        <span>💰 {{ m.entry_fee }} G</span>
+        {% else %}
+        <span class="badge badge-free" style="gap:3px;">LIB Gratis</span>
+        {% endif %}
+        <span>👥 {{ m.approved_count }}/{{ m.max_participants }}</span>
+        <span>🚀 {{ m.scheduled_at|date:"d/m H:i" }}</span>
+        {% if m.age_limit %}<span>🔞 {{ m.age_limit }}+</span>{% endif %}
+      </div>
+      {% if m.entry_fee > 0 %}
+      <div class="room-card-prizes">
+        <span>🥇 {{ m.first_prize|floatformat:0 }} G</span>
+        <span>🥈 {{ m.second_prize|floatformat:0 }} G</span>
+        <span>🥉 {{ m.third_prize|floatformat:0 }} G</span>
+      </div>
+      {% endif %}
+      <div class="room-card-action">
+        <span class="btn btn-primary btn-block btn-sm" style="pointer-events:none;">Antre kounye a</span>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <span class="empty-icon">📭</span>
+    <p>Pa gen konkou ki disponib kounye a. Tcheke pita.</p>
+    {% if user.is_authenticated %}
+    <a href="{% url 'create_match' %}" class="btn btn-primary mt-md">Kreye yon konkou</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

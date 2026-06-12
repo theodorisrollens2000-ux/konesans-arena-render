@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="challenge-accept">
+    <div class="challenge-invite-card">
+        <div class="challenge-vs">⚔️</div>
+        <h1 class="challenge-title">Defi!</h1>
+        <p class="challenge-desc">
+            <strong>{{ challenge.challenger_name }}</strong> defye w! Vin wè si w ka bat li.
+        </p>
+
+        {% if error %}
+        <div class="alert alert-error">{{ error }}</div>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="player_name">Non w (pou classement)</label>
+                <input type="text" name="player_name" id="player_name" placeholder="Antre non w..." required maxlength="50">
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg">🏁 Aksepte defi a</button>
+        </form>
+
+        <p class="challenge-info">
+            {% if challenge.category %}
+            Kategori: {{ challenge.category.icon }} {{ challenge.category.name }}
+            {% else %}
+            Tout kategori (aleatwa)
+            {% endif %}
+            &middot; 10 kesyon &middot; 30 segonn
+        </p>
+    </div>
+</section>
+{% endblock %}

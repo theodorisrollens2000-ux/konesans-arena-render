@@ -1,0 +1,16 @@
+{
+  "name": "Konesans Arena",
+  "short_name": "Konesans",
+  "description": "Platfòm konkou konesans pou jwe, defye, epi genyen ak kapasite.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#060716",
+  "theme_color": "#7c3aed",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="result-container">
+    <div class="result-card {% if percentage >= 80 %}result-gold{% elif percentage >= 50 %}result-silver{% else %}result-bronze{% endif %}">
+        <div class="result-emoji">
+            {% if percentage >= 90 %}🏆
+            {% elif percentage >= 70 %}🌟
+            {% elif percentage >= 50 %}👍
+            {% else %}💪
+            {% endif %}
+        </div>
+        <h1 class="result-title">
+            {% if percentage >= 90 %}Se yon moun ki gen konesans ou ye!
+            {% elif percentage >= 70 %}Bon nivo! Preske la.
+            {% elif percentage >= 50 %}Pa move. Ou ka fè pi byen.
+            {% else %}Fòk ou aprann plis. Retounen jwe!
+            {% endif %}
+        </h1>
+        <div class="result-score">
+            <span class="score-big">{{ score }}</span>
+            <span class="score-divider">/</span>
+            <span class="score-total">{{ total }}</span>
+        </div>
+        <div class="result-percentage">{{ percentage }}%</div>
+
+        <div class="share-buttons">
+            <a href="https://api.whatsapp.com/send?text={{ share_text|urlencode }}" target="_blank" class="btn btn-whatsapp">
+                📱 Pataje sou WhatsApp
+            </a>
+            <a href="https://www.facebook.com/sharer/sharer.php?quote={{ share_text|urlencode }}&u=https://konesansbattle.com" target="_blank" class="btn btn-facebook">
+                📘 Pataje sou Facebook
+            </a>
+        </div>
+
+        <div class="result-actions">
+            <a href="{% url 'home' %}" class="btn btn-primary">Jwe ankò</a>
+            <a href="{% url 'create_challenge' %}" class="btn btn-outline">Defye yon zanmi</a>
+            <a href="{% url 'classement' %}" class="btn btn-outline">Classement</a>
+        </div>
+    </div>
+
+    <div class="answers-review">
+        <h2>Repons ou yo</h2>
+        {% for answer in answers %}
+        <div class="answer-row {% if answer.is_correct %}answer-correct{% else %}answer-wrong{% endif %}">
+            <div class="answer-status">
+                {% if answer.is_correct %}✅{% else %}❌{% endif %}
+            </div>
+            <div class="answer-detail">
+                <p class="answer-question">{{ answer.question.text }}</p>
+                <p class="answer-given">
+                    Repons ou: <strong>{{ answer.selected_answer|upper }}</strong>
+                    {% if not answer.is_correct %}
+                    <span class="correct-answer">(Bon repons: <strong>{{ answer.question.correct_answer|upper }}</strong>)</span>
+                    {% endif %}
+                </p>
+                {% if answer.question.explanation %}
+                <p class="answer-explanation">{{ answer.question.explanation }}</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="challenge-result-page">
+    <div class="result-card">
+        <div class="result-emoji">🏆</div>
+        <h1 class="result-title">Ou fin jwe nan konkou {{ room.name }}!</h1>
+        <p class="result-subtitle">Wè kote ou ye nan classement la.</p>
+
+        <div class="result-score">
+            <span class="score-big">{{ score }}</span>
+            <span class="score-divider">/</span>
+            <span class="score-total">{{ total }}</span>
+        </div>
+
+        {% if top_scores %}
+        <section class="room-final-scores">
+            <h3>📊 Top klasman</h3>
+            <div class="leaderboard-mini">
+                {% for s in top_scores %}
+                <div class="lb-row {% if forloop.counter == 1 %}lb-gold{% elif forloop.counter == 2 %}lb-silver{% elif forloop.counter == 3 %}lb-bronze{% endif %} {% if s.player_name == player_name %}lb-highlight{% endif %}">
+                    <span class="lb-rank">#{{ forloop.counter }}</span>
+                    <span class="lb-name">{{ s.player_name }}</span>
+                    <span class="lb-score">{{ s.score }}/{{ s.total_questions }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        {% with share_msg="M fè "|add:score|stringformat:"d"|add:"/"|add:total|stringformat:"d"|add:" nan konkou "|add:room.name|add:" sou Konesans Battle!" %}
+        <div class="share-buttons">
+            <a href="https://api.whatsapp.com/send?text={{ share_msg|urlencode }}%20https://konesansbattle.com/room/{{ room.room_id }}/" target="_blank" class="btn btn-whatsapp">📱 Pataje sou WhatsApp</a>
+            <a href="https://www.facebook.com/sharer/sharer.php?u=https://konesansbattle.com/room/{{ room.room_id }}/&quote={{ share_msg|urlencode }}" target="_blank" class="btn btn-facebook">📘 Pataje sou Facebook</a>
+        </div>
+        {% endwith %}
+
+        <div class="result-actions">
+            <a href="{% url 'room_play_setup' room_id=room.room_id %}" class="btn btn-primary">Jwe ankò</a>
+            <a href="{% url 'room_list' %}" class="btn btn-outline">Lòt konkou</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="inside-page dashboard-page">
+  <div class="page-header">
+    <h1 class="page-title">📊 Tablo de bò</h1>
+    <p class="page-subtitle">Byenveni, {{ user.username }}</p>
+  </div>
+
+  {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+
+  <div class="dash-grid">
+    <div class="dash-card"><span class="dash-icon">🏟️</span><div class="dash-value">{{ total_matches }}</div><div class="dash-label">Konkou kreye</div></div>
+    <div class="dash-card"><span class="dash-icon">👥</span><div class="dash-value">{{ total_participants }}</div><div class="dash-label">Total patisipan</div></div>
+    <div class="dash-card"><span class="dash-icon">✅</span><div class="dash-value">{{ total_finishers }}</div><div class="dash-label">Moun ki fini</div></div>
+    <div class="dash-card"><span class="dash-icon">🏁</span><div class="dash-value">{{ completed_matches }}</div><div class="dash-label">Konkou fini</div></div>
+    <div class="dash-card"><span class="dash-icon">⭐</span><div class="dash-value">{% if profile.total_ratings > 0 %}{{ profile.average_rating|floatformat:1 }}{% else %}—{% endif %}</div><div class="dash-label">Nòt ({{ profile.total_ratings }})</div></div>
+    <div class="dash-card" style="border-color:var(--gold-muted);"><span class="dash-icon">💰</span><div class="dash-value">{{ profile.credit_balance }}</div><div class="dash-label">Kredi rete</div></div>
+  </div>
+
+  {% if subscription %}
+  <div class="dashboard-subscription is-active">
+    <span style="font-size:13px;font-weight:700;">✅ Abònman aktif:</span>
+    <span style="font-weight:800;">{{ subscription.plan.name }}</span>
+    <span style="font-size:12px;color:var(--muted);"> — jiska {{ subscription.end_date|date:"d/m/Y" }}</span>
+    {% if subscription.plan.max_matches_per_month > 0 %}
+    <br><span style="font-size:12px;color:var(--muted);">{{ total_matches }}/{{ subscription.plan.max_matches_per_month }} konkou mwa sa</span>
+    {% endif %}
+    <br><span style="font-size:11px;color:var(--muted);">📊 {{ subscription.plan.max_participants_per_match }} patisipan maksimòm pa match</span>
+    {% if subscription.plan.max_questions_per_match > 0 %}
+    <span style="font-size:11px;color:var(--muted);"> · {{ subscription.plan.max_questions_per_match }} kesyon maksimòm</span>
+    {% endif %}
+  </div>
+  {% else %}
+  <div class="dashboard-subscription">
+    <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">❌ Pa gen abònman aktif. Ou bezwen yon abònman pou kreye konkou.</p>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+      {% for plan in plans %}
+      <a href="{% url 'subscribe' plan_id=plan.id %}" class="btn btn-ghost btn-sm">{{ plan.name }} — {{ plan.price_per_month }} G/mwa</a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="dashboard-actions">
+    <a href="{% url 'create_match' %}" class="btn btn-primary">🏆 Kreye konkou</a>
+    <a href="{% url 'buy_credits' %}" class="btn btn-outline">💰 Achte kredi</a>
+    <a href="{% url 'subscribe' 0 %}" class="btn btn-ghost" style="display:none;" id="sub-link">📅 Abònman</a>
+  </div>
+
+  {% if matches %}
+  <section>
+    <h2 class="inside-section-title">Konkou mwen yo</h2>
+    <div class="list-stack">
+      {% for m in matches %}
+      <a href="{% url 'match_detail' slug=m.slug %}" class="room-card-lg">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+          <span class="badge {% if m.status == 'in_progress' %}badge-live{% elif m.status == 'pending' %}badge-open{% elif m.status == 'completed' %}badge-closed{% else %}badge-purple{% endif %}">{{ m.get_status_display }}</span>
+          {% if m.is_training %}<span class="badge badge-free">LIB</span>{% endif %}
+        </div>
+        <div style="font-size:15px;font-weight:800;margin-bottom:6px;">{{ m.title }}</div>
+        <div class="room-card-meta">
+          <span>👥 {{ m.approved_count }}/{{ m.max_participants }}</span>
+          <span>✅ {{ m.finishers_count }} fini</span>
+          <span>📝 {{ m.total_questions }} kesyon</span>
+          <span>⏱ {{ m.scheduled_at|date:"d/m H:i" }}</span>
+        </div>
+        {% if m.status == 'completed' and m.champion %}
+        <div style="font-size:12px;color:var(--gold);margin-top:6px;">👑 {{ m.champion.player_name }} — {{ m.champion.score }}/{{ m.champion.total_questions }} ⏱ {{ m.champion.time_formatted }}</div>
+        {% endif %}
+        {% if m.status == 'pending' %}
+        <div style="margin-top:8px;"><span class="btn btn-ghost btn-sm" style="pointer-events:none;">📥 Import Excel</span></div>
+        {% endif %}
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% else %}
+  <div class="empty-state">
+    <span class="empty-icon">📭</span>
+    <p>Pokenn konkou ankò. Kreye premye konkou a!</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

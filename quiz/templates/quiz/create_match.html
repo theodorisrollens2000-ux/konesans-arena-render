@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="register-page form-page create-match-page">
+  <div class="register-card form-card">
+    <h1 class="page-title">🏆 Kreye yon konkou</h1>
+    <p class="page-subtitle">Òganizatè yo peye plan pou kreye match. Jwè yo peye frè patisipasyon sou platfòm nan, epi prim yo distribiye apre rezilta yo.</p>
+    {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+    <form method="POST">
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="title">Non konkou a *</label>
+        <input type="text" name="title" id="title" placeholder="Eg: Konkou Klas 3yèm A" required maxlength="200">
+      </div>
+      <div class="form-group">
+        <label for="theme">Tèm / Tema</label>
+        <select name="theme" id="theme">
+          <option value="">— Chwazi yon tèm —</option>
+          <option value="general">📚 Kilti Jeneral</option>
+          <option value="sport">⚽ Sport</option>
+          <option value="bible">✝️ Bib</option>
+          <option value="haiti">🇭🇹 Ayiti</option>
+          <option value="science">🔬 Syans</option>
+          <option value="music">🎵 Mizik</option>
+          <option value="other">🎯 Lòt</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="description">Deskripsyon</label>
+        <textarea name="description" id="description" placeholder="Kisa konkou a ye?" rows="3" style="width:100%;padding:12px;border-radius:12px;border:2px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.04);color:#fff;font-family:inherit;"></textarea>
+      </div>
+      <div class="form-group">
+        <label for="rules">Règleman</label>
+        <textarea name="rules" id="rules" placeholder="Règ konkou a (eg: 1 chans sèlman, pa gen dwa kopi...)" rows="3" style="width:100%;padding:12px;border-radius:12px;border:2px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.04);color:#fff;font-family:inherit;"></textarea>
+      </div>
+      <div class="form-grid form-grid-2">
+        <div class="form-group">
+          <label for="max_participants">Kantite patisipan</label>
+          <select name="max_participants" id="max_participants">
+            <option value="50">50</option>
+            <option value="100">100</option>
+            <option value="500">500</option>
+            <option value="1000">1000</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="total_questions">Kantite kesyon</label>
+          <select name="total_questions" id="total_questions">
+            <option value="10">10</option>
+            <option value="15">15</option>
+            <option value="20" selected>20</option>
+            <option value="30">30</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="quiz_duration_minutes">Durée total quiz (minit)</label>
+          <select name="quiz_duration_minutes" id="quiz_duration_minutes">
+            <option value="5">5 minit</option>
+            <option value="10" selected>10 minit</option>
+            <option value="15">15 minit</option>
+            <option value="20">20 minit</option>
+            <option value="30">30 minit</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="time_per_question">Tan pa kesyon (segond)</label>
+          <select name="time_per_question" id="time_per_question">
+            <option value="15">15 segond</option>
+            <option value="20">20 segond</option>
+            <option value="30" selected>30 segond</option>
+            <option value="45">45 segond</option>
+            <option value="60">60 segond</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="results_delay_minutes">Minit apre fèmti pou klasman</label>
+          <select name="results_delay_minutes" id="results_delay_minutes">
+            <option value="5">5 minit</option>
+            <option value="10">10 minit</option>
+            <option value="15" selected>15 minit</option>
+            <option value="30">30 minit</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid form-grid-2">
+        <div class="form-group">
+          <label for="scheduled_at">Dat & lè lansman *</label>
+          <input type="datetime-local" name="scheduled_at" id="scheduled_at" required>
+        </div>
+        <div class="form-group">
+          <label for="registration_end_date">Dat limit enskripsyon</label>
+          <input type="datetime-local" name="registration_end_date" id="registration_end_date">
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="entry_fee">Pri patisipasyon pa moun (Gourdes)</label>
+        <input type="number" name="entry_fee" id="entry_fee" placeholder="0 = gratis" value="0" min="0" step="0.5" style="width:100%;padding:12px;border-radius:12px;border:2px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.04);color:#fff;font-family:inherit;">
+      </div>
+      <div class="form-panel form-panel-gold">
+        <p style="font-size:13px;font-weight:700;margin-bottom:10px;">💰 Distribisyon prim (pousantaj)</p>
+        <div class="form-grid form-grid-2">
+          <div>
+            <label for="first_prize_pct" style="font-size:12px;">1ye pri</label>
+            <input type="number" name="first_prize_pct" id="first_prize_pct" value="50" min="0" max="100" step="0.5">
+          </div>
+          <div>
+            <label for="second_prize_pct" style="font-size:12px;">2yèm pri</label>
+            <input type="number" name="second_prize_pct" id="second_prize_pct" value="30" min="0" max="100" step="0.5">
+          </div>
+          <div>
+            <label for="third_prize_pct" style="font-size:12px;">3yèm pri</label>
+            <input type="number" name="third_prize_pct" id="third_prize_pct" value="15" min="0" max="100" step="0.5">
+          </div>
+          <div>
+            <label for="platform_fee_pct" style="font-size:12px;">Frais platfòm</label>
+            <input type="number" name="platform_fee_pct" id="platform_fee_pct" value="5" readonly>
+          </div>
+        </div>
+        <p style="font-size:11px;color:var(--text-muted);margin-top:8px;">Total dwe fè 100%: 95% prim + 5% frais platfòm.</p>
+      </div>
+      <div class="form-group">
+        <label for="age_limit">Limit laj (oupsyonèl)</label>
+        <input type="number" name="age_limit" id="age_limit" placeholder="Eg: 18" min="1" max="120" style="width:100%;padding:12px;border-radius:12px;border:2px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.04);color:#fff;font-family:inherit;">
+      </div>
+      <div class="form-group">
+        <label for="access_code">Kòd aksè (oupsyonèl)</label>
+        <input type="text" name="access_code" id="access_code" placeholder="Kòd pou rantre" maxlength="20">
+      </div>
+      <button type="submit" class="btn btn-primary btn-lg">🏆 Kreye konkou a</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="room-play-setup">
+    <div class="room-invite-card">
+        <div class="challenge-vs">🏆</div>
+        <h1 class="room-name-big">{{ room.name }}</h1>
+        <p class="room-desc">
+            Pa {{ room.creator_name }} •
+            {% if room.category %}{{ room.category.icon }} {{ room.category.name }} •{% endif %}
+            {{ room.total_questions }} kesyon •
+            👥 {{ room.max_members }} patisipan
+        </p>
+
+        <div class="room-plan-badge" style="background:{% if room.plan_type == 'ti_konkou' %}rgba(255,107,53,0.12);color:#FF6B35{% elif room.plan_type == 'standard' %}rgba(181,23,158,0.12);color:#B5179E{% else %}rgba(255,209,102,0.12);color:#FFD166{% endif %};">
+            {{ room.get_plan_type_display }}
+        </div>
+
+        {% if room.access_code %}
+        <div class="room-access-info">
+            🔐 Konkou sa a gen yon kòd aksè. Ou bezwen kòd la pou jwe.
+        </div>
+        {% endif %}
+
+        {% if room.is_expired %}
+        <div class="alert alert-error">⏰ Konkou sa a ekspire depi {{ room.expires_at|timesince }}.</div>
+        {% endif %}
+
+        {% if error %}
+        <div class="alert alert-error">{{ error }}</div>
+        {% endif %}
+
+        <div class="room-features-grid">
+            <div class="room-feature-item">
+                <span class="rf-icon">📝</span>
+                <span class="rf-label">{{ room.total_questions }} kesyon</span>
+            </div>
+            <div class="room-feature-item">
+                <span class="rf-icon">👥</span>
+                <span class="rf-label">{{ room.max_members }} patisipan</span>
+            </div>
+            <div class="room-feature-item">
+                <span class="rf-icon">⏱</span>
+                <span class="rf-label">{{ room.duration_hours }} èdtan</span>
+            </div>
+            {% if room.is_expired %}
+            <div class="room-feature-item" style="border-color:var(--danger);">
+                <span class="rf-icon">⏰</span>
+                <span class="rf-label" style="color:var(--danger);">Ekspire</span>
+            </div>
+            {% endif %}
+        </div>
+
+        {% if addons %}
+        <div class="room-addons-section">
+            <h3>✨ Options anplis</h3>
+            <div class="room-addons-list">
+                {% for s in addons %}
+                <span class="room-addon-tag">{{ s.addon.icon }} {{ s.addon.name }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if not room.is_expired %}
+        <form method="POST" action="{% url 'room_play' room_id=room.room_id %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="player_name">Non w</label>
+                <input type="text" name="player_name" id="player_name" placeholder="Antre non w..." required maxlength="50">
+            </div>
+            {% if room.access_code %}
+            <div class="form-group">
+                <label for="access_code">Kòd aksè</label>
+                <input type="text" name="access_code" id="access_code" placeholder="Antre kòd la..." required>
+            </div>
+            {% endif %}
+            <button type="submit" class="btn btn-primary btn-lg">🎮 Kòmanse jwe</button>
+        </form>
+        {% endif %}
+
+        <div class="room-share">
+            <p>Pataje konkou a ak group ou:</p>
+            {% with share_msg="Vin jwe nan "|add:room.name|add:" sou Konesans Battle!" %}
+            <a href="https://api.whatsapp.com/send?text={{ share_msg|urlencode }}%20https://konesansbattle.com/room/{{ room.room_id }}/" target="_blank" class="btn btn-whatsapp" style="margin-bottom:8px;">
+                📱 Pataje sou WhatsApp
+            </a>
+            <a href="https://www.facebook.com/sharer/sharer.php?u=https://konesansbattle.com/room/{{ room.room_id }}/&quote={{ share_msg|urlencode }}" target="_blank" class="btn btn-facebook">
+                📘 Pataje sou Facebook
+            </a>
+            {% endwith %}
+        </div>
+
+        {% if room.show_organizer_name %}
+        <div class="room-organizer-info">
+            <p>🏷️ Òganizatè: <strong>{{ room.creator_name }}</strong></p>
+            {% if room.show_logo and room.logo %}
+            <img src="{{ room.logo.url }}" alt="Logo" style="max-width:120px;margin-top:8px;">
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if room.scores.count %}
+        <section class="room-scores">
+            <h3>📊 Top jwè nan konkou sa a</h3>
+            <div class="leaderboard-mini">
+                {% for s in room.scores.all|dictsortreversed:"score"|slice:":10" %}
+                <div class="lb-row {% if forloop.counter == 1 %}lb-gold{% elif forloop.counter == 2 %}lb-silver{% elif forloop.counter == 3 %}lb-bronze{% endif %}">
+                    <span class="lb-rank">#{{ forloop.counter }}</span>
+                    <span class="lb-name">{{ s.player_name }}</span>
+                    <span class="lb-score">{{ s.score }}/{{ s.total_questions }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+    </div>
+</section>
+
+<style>
+.room-plan-badge { display:inline-block; padding:6px 18px; border-radius:8px; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:1px; margin-bottom:16px; }
+.room-features-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:16px; }
+.room-feature-item { background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); border-radius:10px; padding:12px 8px; text-align:center; }
+.rf-icon { display:block; font-size:20px; margin-bottom:4px; }
+.rf-label { font-size:12px; font-weight:600; color:var(--text-muted); }
+.room-addons-section { margin-bottom:16px; padding:12px; background:rgba(255,209,102,0.04); border-radius:10px; border:1px solid rgba(255,209,102,0.1); }
+.room-addons-section h3 { font-size:14px; font-weight:700; margin-bottom:8px; }
+.room-addons-list { display:flex; flex-wrap:wrap; gap:6px; }
+.room-addon-tag { display:inline-block; padding:4px 10px; background:rgba(255,255,255,0.06); border-radius:6px; font-size:12px; font-weight:600; }
+.room-organizer-info { margin-top:16px; padding:12px; background:rgba(255,255,255,0.03); border-radius:10px; font-size:13px; color:var(--text-muted); }
+</style>
+{% endblock %}

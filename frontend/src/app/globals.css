@@ -1,0 +1,141 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 230 39% 98%;
+  --foreground: 234 44% 9%;
+  --card: 0 0% 100%;
+  --card-foreground: 234 44% 9%;
+  --primary: 263 88% 57%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 235 20% 92%;
+  --secondary-foreground: 234 44% 9%;
+  --muted: 230 20% 92%;
+  --muted-foreground: 234 12% 44%;
+  --accent: 45 94% 63%;
+  --accent-foreground: 234 44% 9%;
+  --border: 236 20% 82%;
+  --input: 236 20% 82%;
+  --ring: 263 88% 57%;
+  --radius: 1rem;
+}
+
+.dark {
+  --background: 236 53% 6%;
+  --foreground: 0 0% 98%;
+  --card: 236 46% 9%;
+  --card-foreground: 0 0% 98%;
+  --primary: 263 88% 57%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 236 34% 14%;
+  --secondary-foreground: 0 0% 98%;
+  --muted: 236 32% 15%;
+  --muted-foreground: 235 18% 72%;
+  --accent: 45 94% 63%;
+  --accent-foreground: 234 44% 9%;
+  --border: 248 28% 24%;
+  --input: 248 28% 24%;
+  --ring: 263 88% 64%;
+}
+
+* {
+  border-color: hsl(var(--border));
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-feature-settings: "rlig" 1, "calt" 1;
+}
+
+body::selection {
+  background: rgba(168, 85, 247, 0.45);
+}
+
+.arena-shell {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 14% 6%, rgba(147, 51, 234, 0.34), transparent 28%),
+    radial-gradient(circle at 85% 0%, rgba(249, 200, 70, 0.15), transparent 26%),
+    linear-gradient(180deg, #050614 0%, #080a1d 56%, #050716 100%);
+}
+
+.light .arena-shell {
+  background:
+    radial-gradient(circle at 14% 6%, rgba(147, 51, 234, 0.14), transparent 28%),
+    radial-gradient(circle at 85% 0%, rgba(249, 200, 70, 0.18), transparent 26%),
+    linear-gradient(180deg, #f8f7ff 0%, #eef0ff 58%, #ffffff 100%);
+}
+
+.glass-panel {
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.035));
+  box-shadow: 0 22px 70px rgba(0, 0, 0, 0.34);
+  backdrop-filter: blur(18px);
+}
+
+.light .glass-panel {
+  border-color: rgba(39, 35, 82, 0.12);
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 18px 52px rgba(50, 40, 130, 0.12);
+}
+
+.premium-ring {
+  box-shadow:
+    inset 0 0 0 1px rgba(168, 85, 247, 0.35),
+    0 0 36px rgba(139, 92, 246, 0.18);
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.bottom-safe {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 5.5rem);
+}
+
+.sponsor-animated-art {
+  background:
+    radial-gradient(circle at 20% 20%, rgba(249, 200, 70, 0.22), transparent 26%),
+    radial-gradient(circle at 80% 25%, rgba(139, 92, 246, 0.32), transparent 32%),
+    linear-gradient(135deg, rgba(12, 15, 42, 0.96), rgba(31, 18, 68, 0.96));
+}
+
+.sponsor-animated-art::before {
+  content: "";
+  position: absolute;
+  inset: -35%;
+  background: conic-gradient(from 0deg, transparent, rgba(249, 200, 70, 0.28), transparent, rgba(139, 92, 246, 0.32), transparent);
+  animation: sponsor-art-spin 20s linear infinite;
+}
+
+.sponsor-spotlight-progress {
+  animation: sponsor-progress 20s linear infinite;
+  transform-origin: left;
+}
+
+@keyframes sponsor-art-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sponsor-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (min-width: 1024px) {
+  .bottom-safe {
+    padding-bottom: 0;
+  }
+}

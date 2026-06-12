@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="register-page form-page payment-form-page">
+  <div class="register-card form-card">
+    <h1 class="page-title">💳 Abònman {{ plan.name }}</h1>
+    <p class="page-subtitle">{{ plan.price_per_month }} G/mwa</p>
+
+    <div style="padding:16px;background:rgba(255,209,102,0.06);border-radius:12px;margin-bottom:20px;">
+      <p style="font-size:14px;margin-bottom:8px;">{{ plan.description }}</p>
+      {% if plan.max_matches_per_month > 0 %}
+      <p style="font-size:13px;color:var(--text-muted);">📊 Jiska {{ plan.max_matches_per_month }} match pa mwa</p>
+      {% else %}
+      <p style="font-size:13px;color:var(--text-muted);">📊 Match san limit</p>
+      {% endif %}
+      <p style="font-size:13px;color:var(--text-muted);">👥 Jiska {{ plan.max_participants_per_match }} patisipan pa match</p>
+    </div>
+
+    {% if services %}
+    <div style="margin-bottom:20px;">
+      <h3 style="font-size:14px;font-weight:700;margin-bottom:10px;">🛠️ Sèvis opsyonèl</h3>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        {% for s in services %}
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:rgba(255,255,255,0.03);border-radius:8px;font-size:13px;">
+          <span>{{ s.name }}</span>
+          <span style="font-weight:700;color:var(--gold);">
+            {% if s.price_min == s.price_max %}
+              {{ s.price_min|floatformat:0 }} G
+            {% else %}
+              {{ s.price_min|floatformat:0 }}–{{ s.price_max|floatformat:0 }} G
+            {% endif %}
+          </span>
+        </div>
+        {% endfor %}
+      </div>
+      <p style="font-size:11px;color:var(--text-muted);margin-top:6px;">Kontakte admin pou ajoute yon sèvis.</p>
+    </div>
+    {% endif %}
+
+    <form method="POST">
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="months">Konbyen mwa?</label>
+        <select name="months" id="months">
+          <option value="1">1 mwa — {{ plan.price_per_month }} G</option>
+          <option value="3">3 mwa</option>
+          <option value="6">6 mwa</option>
+          <option value="12">12 mwa (1 ane)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="payment_method">Mòd Paieman</label>
+        <select name="payment_method" id="payment_method">
+          <option value="moncash">MonCash</option>
+          <option value="natcash">NatCash</option>
+          <option value="cash">Lajan Kontan</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="payment_reference">NIMERO REFERANS OU</label>
+        <input type="text" name="payment_reference" id="payment_reference" placeholder="Eg: 1234567890" required>
+      </div>
+      <div class="form-group" style="display:flex;align-items:center;gap:8px;">
+        <input type="checkbox" name="auto_renew" id="auto_renew">
+        <label for="auto_renew" style="margin:0;">Renouvle otomatikman</label>
+      </div>
+      <button type="submit" class="btn btn-primary btn-lg">💳 Soumèt demann abònman</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="payment-confirmation payment-page">
+  <div class="result-card payment-card">
+    <div style="font-size:64px;margin-bottom:16px;">⏳</div>
+    <h1 class="page-title">Ap tann validasyon</h1>
+    <p style="color:var(--text-muted);margin-bottom:20px;">Paieman an ap tann validasyon admin. Yon fwa verifye, kredi yo ap ajoute nan kont ou.</p>
+    <div class="payment-waiting">
+      <p>💡 Si w peye pa MonCash oswa NatCash, voye ID transaksyon an.</p>
+      <p>📞 Admin ap verifye epi aktive kredi yo.</p>
+    </div>
+    <a href="{% url 'dashboard' %}" class="btn btn-primary">Retounen nan tablo de bò</a>
+  </div>
+</section>
+{% endblock %}

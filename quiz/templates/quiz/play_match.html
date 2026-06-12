@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<div class="quiz-container" data-match-slug="{{ match.slug }}" data-participant-id="{{ participant.id }}" data-time-limit="{{ time_limit }}">
+  <div class="quiz-header">
+    <div class="quiz-player">🏆 {{ match.title }}</div>
+    <div class="quiz-player-name">{{ participant.player_name }}</div>
+    <div class="quiz-score">Score: <span id="score">0</span>/<span id="total">{{ max_score }}</span></div>
+  </div>
+  <div class="quiz-progress"><div class="progress-bar" id="progress-bar" style="width:0%"></div></div>
+  <div class="timer-section">
+    <div class="timer-bar"><div class="timer-fill" id="timer-fill"></div></div>
+    <div class="timer-text" id="timer-text">{{ time_limit }}</div>
+  </div>
+  <div class="question-card" id="question-card">
+    <div class="question-meta"><span class="q-count">Kesyon <span id="q-index">{{ question_index|add:1 }}</span>/{{ total }}</span></div>
+    <h2 class="question-text" id="question-text">{{ question.text }}</h2>
+    <div class="options-grid" id="options-grid">
+      {% for opt in "abcd" %}
+      <button class="option-btn" data-key="{{ opt }}" onclick="selectOptionMatch(this)">
+        <span class="option-key">{{ opt|upper }}</span>
+        <span class="option-text">{% if opt == 'a' %}{{ question.option_a }}{% elif opt == 'b' %}{{ question.option_b }}{% elif opt == 'c' %}{{ question.option_c }}{% else %}{{ question.option_d }}{% endif %}</span>
+      </button>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="feedback-overlay" id="feedback-overlay" style="display:none;">
+    <div class="feedback-card" id="feedback-card">
+      <div class="feedback-icon" id="feedback-icon"></div>
+      <p class="feedback-text" id="feedback-text"></p>
+      <p class="feedback-explanation" id="feedback-explanation"></p>
+      <button class="btn btn-primary" id="next-btn" onclick="nextMatchQuestion()">Apre →</button>
+    </div>
+  </div>
+</div>
+
+<script src="{% static 'js/quiz.js' %}"></script>
+<script>
+const matchSlug = document.querySelector('.quiz-container').dataset.matchSlug;
+const participantId = document.querySelector('.quiz-container').dataset.participantId;
+function selectOptionMatch(btn) {
+  if (typeof isAnswered !== 'undefined' && isAnswered) return;
+  isAnswered = true; clearInterval(timerInterval);
+  document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected'); disableOptions();
+  const selected = btn.dataset.key;
+  const questionId = getCurrentQuestionId();
+  fetch(`/match/${matchSlug}/api/submit/${participantId}/`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCSRFToken() },
+    body: JSON.stringify({ question_id: questionId, answer: selected })
+  }).then(r => r.json()).then(data => {
+    if (data.correct !== undefined) {
+      if (typeof data.score === 'number') currentScore = data.score;
+      else if (data.correct) currentScore++;
+      updateScore(currentScore);
+      showFeedback(data.correct, data.correct_answer, data.explanation, data);
+    }
+    if (data.done) { document.getElementById('next-btn').onclick = () => { window.location.href = data.redirect; }; }
+    else { document.getElementById('next-btn').onclick = () => { loadNextMatchQuestion(data.next_question, data.question_index, data.total); }; }
+  });
+}
+function loadNextMatchQuestion(qData, index, total) {
+  document.getElementById('feedback-overlay').style.display = 'none';
+  document.querySelectorAll('.option-btn').forEach(b => { b.className = 'option-btn'; b.disabled = false; });
+  document.getElementById('question-text').textContent = qData.text;
+  document.querySelectorAll('.option-btn').forEach((btn, i) => {
+    if (qData.options[i]) { btn.dataset.key = qData.options[i].key; btn.querySelector('.option-key').textContent = qData.options[i].key.toUpperCase(); btn.querySelector('.option-text').textContent = qData.options[i].text; }
+  });
+  setCurrentQuestionId(qData.id); updateProgress(index, total); startTimer(qData.time_limit);
+}
+function getCSRFToken() { return document.querySelector('[name=csrfmiddlewaretoken]')?.value || ''; }
+</script>
+{% endblock %}

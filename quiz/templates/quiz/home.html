@@ -1,0 +1,335 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<section class="arena-hero" id="akey">
+  <div class="arena-particle p1"></div>
+  <div class="arena-particle p2"></div>
+  <div class="arena-particle p3"></div>
+
+  <div class="arena-shell hero-grid">
+    <div class="hero-copy">
+      <div class="hero-badge">🔥 Jwèt konesans konpetitif</div>
+      <h1 class="hero-title">Ou panse w <span>entèlijan?</span></h1>
+      <p class="hero-subtitle">Defye zanmi w, reponn kesyon, monte nan classement epi genyen prim an goud.</p>
+
+      {% if error %}
+      <div class="alert alert-error">{{ error }}</div>
+      {% endif %}
+
+      <div class="hero-actions">
+        <a href="{% url 'match_list' %}" class="btn btn-primary btn-lg">🎮 Jwe kounye a</a>
+        {% if user.is_authenticated %}
+        <a href="{% url 'dashboard' %}" class="btn btn-gold-dark btn-lg">🏆 Kreye konkou</a>
+        {% else %}
+        <a href="{% url 'register' %}?next={% url 'dashboard' %}" class="btn btn-gold-dark btn-lg">🏆 Kreye konkou</a>
+        {% endif %}
+      </div>
+
+      <div class="hero-stats" aria-label="Estatistik platfòm">
+        <div><strong>{{ active_player_count }}</strong><span>Jwè aktif</span></div>
+        <div><strong>{{ total_tournament_count }}</strong><span>Konkou kreye</span></div>
+        <div><strong>{{ total_prizes_awarded|floatformat:0 }} G</strong><span>Prim disponib</span></div>
+        <div><strong>100%</strong><span>Transparan</span></div>
+      </div>
+    </div>
+
+    <article class="featured-room-card">
+      {% if featured_tournament %}
+      <div class="featured-art">
+        <span class="status-pill {{ featured_tournament.status_class }}">{{ featured_tournament.home_status_label }}</span>
+        <span class="status-pill status-hot">🔥 Popilè</span>
+        <div class="trophy-orbit" aria-hidden="true">
+          <span>🏆</span>
+        </div>
+      </div>
+      <div class="featured-body">
+        <h2>{{ featured_tournament.title }}</h2>
+        <p class="featured-organizer">Òganizatè: <strong>{{ featured_tournament.display_organizer }}</strong></p>
+        <div class="featured-metrics">
+          <div><span>💰 Frè antre</span><strong>{{ featured_tournament.entry_fee|floatformat:0 }} G</strong></div>
+          <div><span>👥 Patisipan</span><strong>{{ featured_tournament.verified_participants }} / {{ featured_tournament.max_participants }}</strong></div>
+          <div><span>⏱ Kòmanse nan</span><strong>{{ featured_tournament.starts_label }}</strong></div>
+        </div>
+        <div class="prize-row">
+          <span>🥇 {{ featured_tournament.prize_1st|floatformat:0 }} G</span>
+          <span>🥈 {{ featured_tournament.prize_2nd|floatformat:0 }} G</span>
+          <span>🥉 {{ featured_tournament.prize_3rd|floatformat:0 }} G</span>
+        </div>
+        <a href="{% url 'tournament_detail' slug=featured_tournament.slug %}" class="btn btn-primary btn-block">Antre nan room nan →</a>
+      </div>
+      {% else %}
+      <div class="featured-art">
+        <span class="status-pill status-upcoming">Ap prepare</span>
+        <div class="trophy-orbit" aria-hidden="true">
+          <span>🏆</span>
+        </div>
+      </div>
+      <div class="featured-body">
+        <h2>Poko gen tounwa ouvè</h2>
+        <p class="featured-organizer">Lè yon òganizatè lanse yon tounwa, li ap parèt isit la otomatikman.</p>
+        {% if user.is_authenticated %}
+        <a href="{% url 'dashboard' %}" class="btn btn-primary btn-block">Kreye premye konkou a →</a>
+        {% else %}
+        <a href="{% url 'register' %}?next={% url 'dashboard' %}" class="btn btn-primary btn-block">Kreye premye konkou a →</a>
+        {% endif %}
+      </div>
+      {% endif %}
+    </article>
+  </div>
+</section>
+
+<section class="arena-shell feature-strip" aria-label="Fonksyonalite prensipal">
+  <article class="mini-feature">
+    <span>🎯</span>
+    <div>
+      <h3>Jwe gratis chak jou</h3>
+      <p>10 kesyon chak jou</p>
+    </div>
+  </article>
+  <article class="mini-feature">
+    <span>🤝</span>
+    <div>
+      <h3>Defye zanmi w</h3>
+      <p>Voye link la epi wè kiyès ki pi fò</p>
+    </div>
+  </article>
+  <article class="mini-feature">
+    <span>🧩</span>
+    <div>
+      <h3>Kreye konkou</h3>
+      <p>Pou klas, gwoup, legliz, biznis</p>
+    </div>
+  </article>
+  <article class="mini-feature">
+    <span>📈</span>
+    <div>
+      <h3>Monte nan classement</h3>
+      <p>Jwe, genyen pwen, monte nan top</p>
+    </div>
+  </article>
+</section>
+
+<section class="arena-shell section-block" id="tounwa">
+  <div class="section-heading">
+    <div>
+      <span class="section-kicker">🏁 Tounwa kap vini</span>
+      <h2>Chwazi room ki matche ak fòs ou.</h2>
+    </div>
+    <a href="{% url 'tournament_list' %}" class="text-link">Wè tout tounwa yo →</a>
+  </div>
+
+  {% if active_tournaments %}
+  <div class="tournament-grid">
+    {% for t in active_tournaments %}
+    <article class="tournament-card">
+      <div class="tournament-art {{ t.art_class }}">
+        <span class="status-pill {{ t.status_class }}">{{ t.home_status_label }}</span>
+        <strong>{{ t.card_icon }}</strong>
+      </div>
+      <div class="tournament-body">
+        <h3>{{ t.title }}</h3>
+        <p>Òganizatè: {{ t.display_organizer }}</p>
+        <div class="card-meta"><span>💰 {{ t.entry_fee|floatformat:0 }} G</span><span>👥 {{ t.verified_participants }} / {{ t.max_participants }}</span></div>
+        <div class="card-meta"><span>📅 {{ t.date_label }}</span><span>{{ t.time_label }}</span></div>
+        <a href="{% url 'tournament_detail' slug=t.slug %}" class="btn btn-ghost btn-block">{{ t.action_label }}</a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state empty-state-card">
+    <span class="empty-icon">🏁</span>
+    <p>Poko gen tounwa aktif nan baz done a.</p>
+    {% if user.is_authenticated %}
+    <a href="{% url 'dashboard' %}" class="btn btn-primary btn-sm">Kreye yon tounwa</a>
+    {% else %}
+    <a href="{% url 'register' %}?next={% url 'dashboard' %}" class="btn btn-primary btn-sm">Kreye yon tounwa</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+
+<section class="arena-shell how-section section-block" id="kijan-li-mache">
+  <div class="section-heading">
+    <div>
+      <span class="section-kicker">🚀 Kijan li mache?</span>
+      <h2>Kat etap senp pou jwe san konfizyon.</h2>
+    </div>
+    <div class="security-card compact">
+      <strong>🛡 100% Sekirize</strong>
+      <span>Peman verifye, kòd inik, classement otomatik.</span>
+    </div>
+  </div>
+
+  <div class="steps-grid">
+    <article class="step-card">
+      <span class="step-num">1</span>
+      <div class="step-icon">🎮</div>
+      <h3>Jwe gratis chak jou</h3>
+      <p>Teste konesans ou chak jou.</p>
+    </article>
+    <article class="step-card">
+      <span class="step-num">2</span>
+      <div class="step-icon">📝</div>
+      <h3>Enskri nan tounwa</h3>
+      <p>Chwazi tounwa ou vle a epi enskri.</p>
+    </article>
+    <article class="step-card">
+      <span class="step-num">3</span>
+      <div class="step-icon">💳</div>
+      <h3>Peye frè antre a</h3>
+      <p>Peye rapid, antre nan room nan.</p>
+    </article>
+    <article class="step-card">
+      <span class="step-num">4</span>
+      <div class="step-icon">🏆</div>
+      <h3>Jwe epi genyen prim</h3>
+      <p>Reponn, monte nan top la, genyen.</p>
+    </article>
+  </div>
+</section>
+
+<section class="arena-shell organizer-band" id="organizers">
+  <div class="organizer-visual" aria-hidden="true"></div>
+  <div class="organizer-copy">
+    <span class="section-kicker">💼 Pou òganizatè yo</span>
+    <h2>Kreye pwòp konkou ou epi jere tout bagay fasilman.</h2>
+    <p>Ajoute patisipan yo, mete kesyon yo, epi lanse quiz la nan lè ou vle.</p>
+  </div>
+  <div class="organizer-list">
+    <span>✓ Ajoute patisipan yo</span>
+    <span>✓ Swiv peman verifye</span>
+    <span>✓ Mete kesyon yo</span>
+    <span>✓ Classement otomatik</span>
+  </div>
+  {% if user.is_authenticated %}
+  <a href="{% url 'dashboard' %}" class="btn btn-primary">Kreye kounye a</a>
+  {% else %}
+  <a href="{% url 'register' %}?next={% url 'dashboard' %}" class="btn btn-primary">Kreye kounye a</a>
+  {% endif %}
+</section>
+
+<section class="arena-shell section-block" id="pri-yo">
+  <div class="section-heading">
+    <div>
+      <span class="section-kicker">👑 Plan pou òganizatè yo</span>
+      <h2>Plan klè pou tout gwosè konkou.</h2>
+    </div>
+    {% if user.is_authenticated %}
+    <a href="{% url 'dashboard' %}" class="text-link">Ale nan tablo de bò →</a>
+    {% else %}
+    <a href="{% url 'register' %}?next={% url 'dashboard' %}" class="text-link">Kreye kont òganizatè →</a>
+    {% endif %}
+  </div>
+
+  <div class="pricing-grid premium-pricing">
+    {% if home_plan_cards %}
+      {% for card in home_plan_cards %}
+      <article class="pricing-card {% if card.featured %}pricing-card-featured{% endif %}">
+        {% if card.featured %}<span class="pricing-badge">Pi bon chwa</span>{% endif %}
+        <div class="pricing-emoji">{{ card.icon }}</div>
+        <h3>{{ card.title }}</h3>
+        <p class="pricing-note">{{ card.plan.name }}</p>
+        <div class="pricing-price">{{ card.plan.price_per_month|floatformat:0 }} G <span>/ mwa</span></div>
+        <ul class="pricing-features">
+          <li>✓ {% if card.plan.max_matches_per_month > 0 %}{{ card.plan.max_matches_per_month }} match / mwa{% else %}Match san limit{% endif %}</li>
+          <li>✓ Jiska {{ card.plan.max_participants_per_match }} patisipan</li>
+          <li>✓ {{ card.question_label }}</li>
+          <li>✓ {{ card.support_label }}</li>
+        </ul>
+        <a href="{% url 'subscribe' plan_id=card.plan.id %}" class="btn {% if card.featured %}btn-gold{% else %}btn-outline{% endif %} btn-block">Chwazi plan sa</a>
+      </article>
+      {% endfor %}
+      <article class="pricing-promo-card">
+        <div class="pricing-gift">🎁</div>
+        <h3>Gwo tounwa peyean?</h3>
+        <p>Platfòm nan ka pran yon pousantaj sou total room nan pou sipò ak sekirite.</p>
+        {% if user.is_authenticated %}
+        <a href="{% url 'dashboard' %}" class="btn btn-outline btn-block">Aprann plis</a>
+        {% else %}
+        <a href="{% url 'register' %}?next={% url 'dashboard' %}" class="btn btn-outline btn-block">Aprann plis</a>
+        {% endif %}
+      </article>
+    {% else %}
+      <div class="empty-state empty-state-card">
+        <span class="empty-icon">👑</span>
+        <p>Poko gen plan aktif. Lanse seed plan yo pou bouton abònman yo parèt.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="arena-shell arena-stats-strip" aria-label="Estatistik platfòm">
+  <div class="stats-item stats-players"><span>👤</span><strong>{{ active_player_count }}</strong><em>Jwè aktif</em></div>
+  <div class="stats-item stats-trophies"><span>🏆</span><strong>{{ total_tournament_count }}</strong><em>Konkou kreye</em></div>
+  <div class="stats-item stats-prizes"><span>💵</span><strong>{{ total_prizes_awarded|floatformat:0 }} G</strong><em>Prim disponib</em></div>
+  <div class="stats-item stats-trust"><span>🛡️</span><strong>100%</strong><em>Transparan</em></div>
+  <div class="stats-item stats-support"><span>🎧</span><strong>24/7</strong><em>Sipò disponib</em></div>
+</section>
+
+<section class="arena-shell community-grid section-block">
+  <article class="leaderboard-card">
+    <div class="section-heading small-heading">
+      <div>
+        <span class="section-kicker">🏆 Top jwè yo</span>
+        <h2>Pi bon pèfòmans yo</h2>
+      </div>
+    </div>
+    <div class="premium-list">
+      {% if top_players %}
+        {% for p in top_players %}
+        <a href="{% url 'player_profile' player_name=p.player_name %}" class="premium-row">
+          <strong>#{{ forloop.counter }}</strong>
+          <span>{{ p.player_name }}</span>
+          <em>{{ p.best_score }} pwen • {{ p.games_played }} jwèt</em>
+        </a>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state compact-empty">Poko gen jwè nan classement lan.</div>
+      {% endif %}
+    </div>
+    <a href="{% url 'classement' %}" class="text-link">Wè tout classement →</a>
+  </article>
+
+  <article class="sponsor-card-premium">
+    <div class="section-heading small-heading">
+      <div>
+        <span class="section-kicker">🤝 Sponsors nou yo</span>
+        <h2>Yo fè tounwa yo pi solid</h2>
+      </div>
+    </div>
+    <div class="sponsor-pill-grid">
+      {% if sponsors %}
+        {% for s in sponsors %}
+          {% if s.website %}
+          <a href="{{ s.website }}" target="_blank" rel="noopener" class="sponsor-pill sponsor-pill-{{ forloop.counter }}">{{ s.name }}</a>
+          {% else %}
+          <span class="sponsor-pill sponsor-pill-{{ forloop.counter }}">{{ s.name }}</span>
+          {% endif %}
+        {% endfor %}
+      {% else %}
+        <div class="empty-state compact-empty">Poko gen sponsor aktif.</div>
+      {% endif %}
+    </div>
+  </article>
+</section>
+
+{% if ads %}
+<section class="arena-shell ads-grid">
+  {% for ad in ads %}
+  <a href="{{ ad.link }}" target="_blank" class="ad-card">
+    <div class="ad-mark">📣</div>
+    <div class="ad-copy">
+      <div class="ad-label">Sponsor</div>
+      <div class="ad-title">{{ ad.title }}</div>
+      {% if ad.description %}<div class="ad-desc">{{ ad.description }}</div>{% endif %}
+    </div>
+    <span class="ad-arrow">→</span>
+  </a>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="register-page form-page payment-form-page">
+  <div class="register-card form-card">
+    <h1 class="page-title">💰 Achte kredi match</h1>
+    <p class="page-subtitle">Chwazi yon pake kredi pou kreye match.</p>
+
+    {% if packs %}
+    <form method="POST">
+      {% csrf_token %}
+      <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:20px;">
+        {% for p in packs %}
+        <label class="addon-item" onclick="selectPack(this, {{ p.id }})">
+          <input type="radio" name="pack_id" value="{{ p.id }}" {% if forloop.first %}checked{% endif %} hidden>
+          <div style="flex:1;">
+            <div style="font-weight:800;font-size:16px;">{{ p.name }}</div>
+            <div style="font-size:13px;color:var(--text-muted);">{{ p.matches_count }} match</div>
+          </div>
+          <div style="font-size:22px;font-weight:900;color:var(--accent);">{{ p.price }} G</div>
+          <div class="addon-check" style="margin-left:12px;">✓</div>
+        </label>
+        {% endfor %}
+      </div>
+
+      <div class="form-group">
+        <label for="payment_method">Metòd Paieman</label>
+        <select name="payment_method" id="payment_method">
+          <option value="moncash">💚 MonCash</option>
+          <option value="natcash">💙 NatCash</option>
+          <option value="cash">💵 Lajan Kontan</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="payment_reference">ID Transaksyon</label>
+        <input type="text" name="payment_reference" id="payment_reference" placeholder="ID transaksyon an...">
+      </div>
+      <button type="submit" class="btn btn-primary btn-lg">💰 Achte kredi</button>
+    </form>
+    {% else %}
+    <div class="empty-state"><p>Pa gen pake disponib pou kounye a.</p></div>
+    {% endif %}
+  </div>
+</section>
+<style>
+.addon-item.selected { border-color:var(--primary); background:rgba(255,107,53,0.06); }
+.addon-item.selected .addon-check { background:var(--primary); color:#fff; }
+</style>
+<script>
+function selectPack(el, id) {
+  document.querySelectorAll('.addon-item').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  el.querySelector('input[type="radio"]').checked = true;
+}
+</script>
+{% endblock %}

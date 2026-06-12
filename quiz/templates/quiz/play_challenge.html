@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="quiz-container" data-challenge-code="{{ challenge.challenge_code }}" data-session-id="{{ session.session_id }}" data-current-question-id="{{ question.id }}" data-question-id="{{ question.id }}" data-time-limit="{{ time_limit }}">
+    <div class="quiz-header">
+        <div class="quiz-player">🎯 Defi: {{ session.player_name }}</div>
+        <div class="quiz-score">
+            Score: <span id="score">0</span>/<span id="total">{{ max_score }}</span>
+        </div>
+    </div>
+
+    <div class="quiz-progress">
+        <div class="progress-bar" id="progress-bar" style="width: 0%"></div>
+    </div>
+
+    <div class="timer-bar" id="timer-bar">
+        <div class="timer-fill" id="timer-fill"></div>
+    </div>
+    <div class="timer-text" id="timer-text">{{ time_limit }}</div>
+
+    <div class="question-card" id="question-card">
+        <div class="question-meta">
+            <span class="q-count">Kesyon <span id="q-index">{{ question_index|add:1 }}</span>/{{ total }}</span>
+        </div>
+        <h2 class="question-text" id="question-text">{{ question.text }}</h2>
+        <div class="options-grid" id="options-grid">
+            <button class="option-btn" data-key="a" onclick="selectOptionChallenge(this)">
+                <span class="option-key">A</span>
+                <span class="option-text">{{ question.option_a }}</span>
+            </button>
+            <button class="option-btn" data-key="b" onclick="selectOptionChallenge(this)">
+                <span class="option-key">B</span>
+                <span class="option-text">{{ question.option_b }}</span>
+            </button>
+            <button class="option-btn" data-key="c" onclick="selectOptionChallenge(this)">
+                <span class="option-key">C</span>
+                <span class="option-text">{{ question.option_c }}</span>
+            </button>
+            <button class="option-btn" data-key="d" onclick="selectOptionChallenge(this)">
+                <span class="option-key">D</span>
+                <span class="option-text">{{ question.option_d }}</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="feedback-overlay" id="feedback-overlay" style="display:none;">
+        <div class="feedback-card" id="feedback-card">
+            <div class="feedback-icon" id="feedback-icon"></div>
+            <p class="feedback-text" id="feedback-text"></p>
+            <p class="feedback-explanation" id="feedback-explanation"></p>
+            <button class="btn btn-primary" id="next-btn" onclick="nextChallengeQuestion()">Apre →</button>
+        </div>
+    </div>
+</div>
+{% endblock %}

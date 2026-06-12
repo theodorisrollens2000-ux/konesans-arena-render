@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ht">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Konesans Arena</title>
+    {% load static %}
+    <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
+    <meta name="theme-color" content="#080a14">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <header class="header">
+            <div class="header-inner">
+                <a href="{% url 'home' %}" class="logo">
+                    <span class="logo-icon">🏆</span>
+                    <span class="logo-text">Konesans<span class="logo-accent">Arena</span></span>
+                </a>
+                <nav class="nav" aria-label="Navigasyon prensipal">
+                    <a href="{% url 'home' %}" class="nav-link">Akèy</a>
+                    <a href="{% url 'match_list' %}" class="nav-link">Jwe</a>
+                    <a href="{% url 'tournament_list' %}" class="nav-link">Tounwa</a>
+                    <a href="{% url 'home' %}#kijan-li-mache" class="nav-link">Kijan li mache</a>
+                    <a href="{% url 'home' %}#organizers" class="nav-link">Pou Òganizatè yo</a>
+                    <a href="{% url 'home' %}#pri-yo" class="nav-link">Pri yo</a>
+                </nav>
+                <nav class="nav-actions" aria-label="Kont">
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard' %}" class="btn btn-ghost btn-sm">Dashboard</a>
+                    <a href="{% url 'logout' %}" class="btn btn-outline btn-sm">Dekonekte</a>
+                    {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-outline btn-sm">Konekte</a>
+                    <a href="{% url 'register' %}" class="btn btn-primary btn-sm">Kreye kont</a>
+                    {% endif %}
+                </nav>
+                <button class="mobile-menu-toggle" type="button" aria-label="Ouvri meni navigasyon" aria-expanded="false" aria-controls="mobile-nav-panel">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            <nav class="mobile-nav-panel" id="mobile-nav-panel" aria-label="Navigasyon mobil" hidden>
+                <a href="{% url 'home' %}">Akèy</a>
+                <a href="{% url 'match_list' %}">Jwe</a>
+                <a href="{% url 'tournament_list' %}">Tounwa</a>
+                <a href="{% url 'home' %}#kijan-li-mache">Kijan li mache</a>
+                <a href="{% url 'home' %}#organizers">Pou Òganizatè yo</a>
+                <a href="{% url 'home' %}#pri-yo">Pri yo</a>
+                <a href="{% url 'classement' %}">Classement</a>
+                {% if user.is_authenticated %}
+                <a href="{% url 'dashboard' %}">Dashboard</a>
+                {% endif %}
+            </nav>
+        </header>
+
+        {% if top_banners %}
+        <div class="banner-strip">
+          {% for b in top_banners %}
+          <a href="{{ b.link_url }}" target="_blank" rel="noopener" class="banner-link">
+            <img src="{{ b.image_url }}" alt="{{ b.title }}" class="banner-img">
+          </a>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <main class="main-content">
+            {% block content %}{% endblock %}
+        </main>
+
+        {% if bottom_banners %}
+        <div class="banner-strip">
+          {% for b in bottom_banners %}
+          <a href="{{ b.link_url }}" target="_blank" rel="noopener" class="banner-link">
+            <img src="{{ b.image_url }}" alt="{{ b.title }}" class="banner-img">
+          </a>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <footer class="footer">
+            <div class="footer-inner">
+                <div class="footer-brand-block">
+                    <a href="{% url 'home' %}" class="footer-brand">🏆 Konesans Arena</a>
+                    <p class="footer-tagline">Jwe ak konesans. Genyen ak kapasite.</p>
+                    <div class="social-row" aria-label="Rezo sosyal">
+                        <span>f</span>
+                        <span>ig</span>
+                        <span>x</span>
+                    </div>
+                </div>
+                <div class="footer-links">
+                    <strong>Lyen rapid</strong>
+                    <a href="{% url 'home' %}">Akèy</a>
+                    <a href="{% url 'match_list' %}">Jwe</a>
+                    <a href="{% url 'tournament_list' %}">Tounwa</a>
+                    <a href="{% url 'classement' %}">Classement</a>
+                </div>
+                <div class="footer-links">
+                    <strong>Kontakte</strong>
+                    <a href="mailto:hello@konesansarena.ht">hello@konesansarena.ht</a>
+                    <a href="tel:+50900000000">+509 0000 0000</a>
+                    <a href="{% url 'dashboard' %}">Pou òganizatè yo</a>
+                </div>
+                <form class="newsletter-form">
+                    <label for="newsletter-email">Rete okouran</label>
+                    <div class="newsletter-row">
+                        <input id="newsletter-email" type="email" placeholder="Imèl ou">
+                        <button type="button">Antre</button>
+                    </div>
+                </form>
+                <div class="footer-copy">© {% now "Y" %} Konesans Arena. Tout dwa rezève.</div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="{% static 'js/quiz.js' %}?v=mobile-nav"></script>
+</body>
+</html>

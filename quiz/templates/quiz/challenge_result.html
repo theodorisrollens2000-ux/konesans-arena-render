@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="challenge-result-page">
+    {% if already_done %}
+    <div class="result-card result-bronze">
+        <div class="result-emoji">⏰</div>
+        <h1 class="result-title">Defi sa fin deja fèt!</h1>
+        <p class="result-subtitle">Al jwe yon lòt defi oswa kreye pwòp pa w.</p>
+        <a href="{% url 'home' %}" class="btn btn-primary">Ale nan akèy</a>
+    </div>
+    {% elif challenge.completed %}
+    <div class="result-card 
+        {% if challenge.challenger_score > challenge.challenged_score %}result-gold
+        {% elif challenge.challenger_score == challenge.challenged_score %}result-silver
+        {% else %}result-bronze{% endif %}">
+        <div class="result-emoji">⚔️</div>
+        <h1 class="result-title">Rezilta Defi a!</h1>
+        
+        <div class="duel-scoreboard">
+            <div class="duel-player {% if challenge.challenger_score >= challenge.challenged_score %}duel-winner{% endif %}">
+                <div class="duel-name">{{ challenge.challenger_name }}</div>
+                <div class="duel-score">{{ challenge.challenger_score }} pwen</div>
+                {% if challenge.challenger_score > challenge.challenged_score %}
+                <div class="duel-badge">🏆 Gayan</div>
+                {% endif %}
+            </div>
+            <div class="duel-vs">VS</div>
+            <div class="duel-player {% if challenge.challenged_score >= challenge.challenger_score %}duel-winner{% endif %}">
+                <div class="duel-name">{{ challenge.challenged_name }}</div>
+                <div class="duel-score">{{ challenge.challenged_score }} pwen</div>
+                {% if challenge.challenged_score > challenge.challenger_score %}
+                <div class="duel-badge">🏆 Gayan</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="result-actions">
+            <a href="{% url 'home' %}" class="btn btn-primary">Jwe ankò</a>
+            <a href="{% url 'create_challenge' %}" class="btn btn-outline">Kreye yon lòt defi</a>
+        </div>
+    </div>
+    {% else %}
+    <div class="result-card">
+        <div class="result-emoji">⏳</div>
+        <h1 class="result-title">Ou fin jwe!</h1>
+        <p class="result-subtitle">Ou fè <strong>{{ challenge.challenger_score }} pwen</strong>. Kounye a, voye link la bay zanmi w pou l ka reponn.</p>
+        
+        <div class="share-buttons">
+            <a href="https://api.whatsapp.com/send?text={{ share_msg|urlencode }}" target="_blank" class="btn btn-whatsapp">
+                📱 Voye sou WhatsApp
+            </a>
+            <a href="https://www.facebook.com/sharer/sharer.php?quote={{ share_msg|urlencode }}&u=https://konesansbattle.com/challenge/{{ challenge.challenge_code }}/" target="_blank" class="btn btn-facebook">
+                📘 Pataje sou Facebook
+            </a>
+        </div>
+
+        <div class="challenge-link-box">
+            <p>Oswa kopiye link sa a:</p>
+            <input type="text" value="https://konesansbattle.com/challenge/{{ challenge.challenge_code }}/" readonly onclick="this.select()" class="link-input">
+        </div>
+
+        <div class="result-actions">
+            <a href="{% url 'home' %}" class="btn btn-primary">Jwe ankò</a>
+        </div>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

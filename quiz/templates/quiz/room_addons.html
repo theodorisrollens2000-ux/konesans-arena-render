@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="register-page form-page payment-form-page">
+    <div class="register-card form-card">
+        <h1 class="page-title">➕ Options anplis</h1>
+        <p class="page-subtitle">Ajoute opsyon anplis pou {{ room.name }}</p>
+
+        <div class="register-summary">
+            <div class="rs-row">
+                <span>🏆 Plan:</span>
+                <strong>{{ room.get_plan_type_display }}</strong>
+            </div>
+            <div class="rs-row">
+                <span>💰 Pri plan:</span>
+                <strong>{{ room.price }} G</strong>
+            </div>
+            <div class="rs-row">
+                <span>👥 Patisipan:</span>
+                <strong>{{ room.max_members }}</strong>
+            </div>
+            <div class="rs-row">
+                <span>📝 Kesyon:</span>
+                <strong>{{ room.total_questions }}</strong>
+            </div>
+            <div class="rs-row">
+                <span>⏱ Dire:</span>
+                <strong>{{ room.duration_hours }} èdtan</strong>
+            </div>
+        </div>
+
+        {% if addons %}
+        <form method="POST">
+            {% csrf_token %}
+            <div style="margin-bottom:20px;">
+                <h3 style="font-size:16px;font-weight:700;margin-bottom:14px;">Chwazi opsyon ou vle yo</h3>
+                {% for addon in addons %}
+                <label class="addon-item" onclick="toggleAddon(this, {{ addon.id }})">
+                    <input type="checkbox" name="addons" value="{{ addon.id }}" id="addon_{{ addon.id }}"
+                           {% if addon.id in selected_ids %}checked{% endif %} hidden>
+                    <div class="addon-left">
+                        <span class="addon-icon">{{ addon.icon }}</span>
+                        <div>
+                            <div class="addon-name">{{ addon.name }}</div>
+                            {% if addon.description %}
+                            <div class="addon-desc">{{ addon.description }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="addon-price">+ {{ addon.price }} G</div>
+                    <div class="addon-check">✓</div>
+                </label>
+                {% endfor %}
+            </div>
+
+            <div class="addon-total">
+                <span>Total ap peye:</span>
+                <strong id="grand-total">{{ room.price }} G</strong>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg">➡️ Kontinye ak paieman</button>
+        </form>
+        {% else %}
+        <div style="text-align:center;padding:20px 0;">
+            <p style="color:var(--text-muted);margin-bottom:16px;">Pa gen options anplis disponib pou kounye a.</p>
+            <a href="{% url 'room_payment' room_id=room.room_id %}" class="btn btn-primary btn-lg">➡️ Kontinye ak paieman</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<style>
+.addon-item { display:flex; align-items:center; justify-content:space-between; padding:14px 16px; margin-bottom:8px; background:rgba(255,255,255,0.03); border:2px solid rgba(255,255,255,0.06); border-radius:12px; cursor:pointer; transition:all 0.3s; }
+.addon-item:hover { border-color:rgba(255,255,255,0.15); }
+.addon-item.selected { border-color:var(--primary); background:rgba(255,107,53,0.06); box-shadow:0 0 20px var(--primary-glow); }
+.addon-left { display:flex; align-items:center; gap:12px; }
+.addon-icon { font-size:24px; }
+.addon-name { font-weight:700; font-size:14px; }
+.addon-desc { font-size:12px; color:var(--text-muted); margin-top:2px; }
+.addon-price { font-weight:800; font-size:15px; color:var(--accent); }
+.addon-check { width:24px; height:24px; border-radius:50%; background:rgba(255,255,255,0.06); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; color:transparent; transition:all 0.3s; margin-left:12px; }
+.addon-item.selected .addon-check { background:var(--primary); color:#fff; box-shadow:0 0 16px var(--primary-glow); }
+.addon-total { display:flex; justify-content:space-between; align-items:center; padding:16px; background:rgba(255,255,255,0.03); border-radius:12px; margin-bottom:16px; }
+.addon-total span { font-size:15px; color:var(--text-muted); }
+.addon-total strong { font-size:22px; font-weight:900; color:var(--accent); }
+</style>
+
+<script>
+const basePrice = {{ room.price }};
+const addonPrices = {
+    {% for a in addons %}
+    {{ a.id }}: {{ a.price }}{% if not forloop.last %},{% endif %}
+    {% endfor %}
+};
+
+let selectedAddons = new Set(
+    {% if selected_ids %}
+    [{{ selected_ids|join:"," }}]
+    {% else %}
+    []
+    {% endif %}
+);
+
+function toggleAddon(el, id) {
+    const checkbox = el.querySelector('input[type="checkbox"]');
+    checkbox.checked = !checkbox.checked;
+    el.classList.toggle('selected');
+    if (checkbox.checked) {
+        selectedAddons.add(id);
+    } else {
+        selectedAddons.delete(id);
+    }
+    updateTotal();
+}
+
+function updateTotal() {
+    let total = basePrice;
+    selectedAddons.forEach(id => { total += addonPrices[id] || 0; });
+    document.getElementById('grand-total').textContent = total + ' G';
+}
+</script>
+{% endblock %}

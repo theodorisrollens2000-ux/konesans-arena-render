@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="register-page form-page payment-form-page">
+    <div class="register-card form-card">
+        <h1 class="page-title">📝 Enskripsyon Tounwa</h1>
+        <h2 class="register-tournament">{{ tournament.title }}</h2>
+
+        <div class="register-summary">
+            <div class="rs-row">
+                <span>💳 Pri enskripsyon:</span>
+                <strong>{{ tournament.entry_fee }} G</strong>
+            </div>
+            <div class="rs-row">
+                <span>📅 Dat tounwa:</span>
+                <strong>{{ tournament.date_event|date:"d M Y - H:i" }}</strong>
+            </div>
+            <div class="rs-row">
+                <span>📊 Kesyon:</span>
+                <strong>{{ tournament.total_questions }}</strong>
+            </div>
+        </div>
+
+        {% if error %}
+        <div class="alert alert-error">{{ error }}</div>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="player_name">Non / Pseudo w</label>
+                <input type="text" name="player_name" id="player_name" placeholder="Antre non w..." required maxlength="50">
+            </div>
+            <div class="form-group">
+                <label for="phone">Nimewo telefon (MonCash/NatCash)</label>
+                <input type="text" name="phone" id="phone" placeholder="Eg: 34XX-XXXX-XXXX" required>
+            </div>
+            <div class="form-group">
+                <label for="payment_method">Metòd Paieman</label>
+                <select name="payment_method" id="payment_method">
+                    <option value="moncash">💚 MonCash</option>
+                    <option value="natcash">💙 NatCash</option>
+                    <option value="cash">💵 Lajan Kontan</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="payment_reference">ID Transaksyon (MonCash/NatCash)</label>
+                <input type="text" name="payment_reference" id="payment_reference" placeholder="ID transaksyon an...">
+                <small style="color:var(--text-muted);font-size:12px;">Voye {{ tournament.entry_fee }} G nan MonCash 34XX-XXXX-XXXX epi mete ID transaksyon an.</small>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg">💳 Konfime enskripsyon</button>
+        </form>
+
+        <div class="register-info">
+            <h3>📋 Règ tounwa a</h3>
+            <ul>
+                <li>Ou dwe peye {{ tournament.entry_fee }} G pou patisipe</li>
+                <li>Ou pral jwe {{ tournament.total_questions }} kesyon</li>
+                <li>Ou gen {{ tournament.time_per_question }} segonn pa kesyon</li>
+                <li>Top 3 ganyan yo resevwa prim yo</li>
+                <li>Paieman verifye nan lespas 24 èdtan</li>
+            </ul>
+        </div>
+    </div>
+</section>
+{% endblock %}

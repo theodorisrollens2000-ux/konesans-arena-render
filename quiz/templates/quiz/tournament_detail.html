@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="tournament-detail-page">
+    <div class="td-header">
+        <div class="td-badge {{ tournament.status }}">{{ tournament.get_status_display }}</div>
+        <h1 class="td-title">{{ tournament.title }}</h1>
+        <p class="td-desc">{{ tournament.description }}</p>
+    </div>
+
+    <div class="td-info-grid">
+        <div class="td-info-card">
+            <div class="td-info-label">Enskripsyon</div>
+            <div class="td-info-value">{{ tournament.entry_fee }} G</div>
+        </div>
+        <div class="td-info-card">
+            <div class="td-info-label">Dat</div>
+            <div class="td-info-value">{{ tournament.date_event|date:"d M Y - H:i" }}</div>
+        </div>
+        <div class="td-info-card">
+            <div class="td-info-label">Patsipan</div>
+            <div class="td-info-value">{{ tournament.participant_count }}/{{ tournament.max_participants }}</div>
+        </div>
+        <div class="td-info-card">
+            <div class="td-info-label">Kesyon</div>
+            <div class="td-info-value">{{ tournament.total_questions }}</div>
+        </div>
+    </div>
+
+    <div class="td-prizes">
+        <div class="td-prize-card td-prize-1st">
+            <span class="td-prize-icon">🥇</span>
+            <span class="td-prize-amount">{{ tournament.prize_1st }} G</span>
+            <span class="td-prize-label">1ye pri</span>
+        </div>
+        <div class="td-prize-card td-prize-2nd">
+            <span class="td-prize-icon">🥈</span>
+            <span class="td-prize-amount">{{ tournament.prize_2nd }} G</span>
+            <span class="td-prize-label">2yèm pri</span>
+        </div>
+        <div class="td-prize-card td-prize-3rd">
+            <span class="td-prize-icon">🥉</span>
+            <span class="td-prize-amount">{{ tournament.prize_3rd }} G</span>
+            <span class="td-prize-label">3yèm pri</span>
+        </div>
+    </div>
+
+    {% if sponsors %}
+    <div class="td-sponsors">
+        <h3>🤝 Sponsors</h3>
+        <div class="sponsor-grid">
+            {% for s in sponsors %}
+            <div class="sponsor-card">
+                {% if s.logo %}<img src="{{ s.logo.url }}" alt="{{ s.name }}" class="sponsor-logo">{% endif %}
+                <div class="sponsor-name">{{ s.name }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="td-actions">
+        {% if tournament.status == 'open' %}
+        <a href="{% url 'tournament_register' slug=tournament.slug %}" class="btn btn-primary btn-lg">
+            📝 Enskri kounye a — {{ tournament.entry_fee }} G
+        </a>
+        {% elif tournament.status == 'in_progress' %}
+        <p class="td-live-msg">🔴 Tounwa a ap dewoule...</p>
+        {% elif tournament.status == 'upcoming' %}
+        <p class="td-upcoming-msg">📅 Enskripsyon ap ouvè {{ tournament.date_open|date:"d M H:i" }}</p>
+        {% elif tournament.status == 'completed' %}
+        <p class="td-done-msg">✅ Tounwa a fini. Mesi ak tout patisipan yo.</p>
+        {% endif %}
+    </div>
+
+    {% if registrations %}
+    <section class="td-leaderboard">
+        <h2>📊 Classement Tounwa</h2>
+        <div class="leaderboard-full">
+            {% for r in registrations %}
+            <div class="lb-full-row {% if forloop.counter == 1 %}lb-gold{% elif forloop.counter == 2 %}lb-silver{% elif forloop.counter == 3 %}lb-bronze{% endif %}">
+                <span class="lb-rank">#{{ forloop.counter }}</span>
+                <span class="lb-name">{{ r.player_name }}</span>
+                <span class="lb-score">{{ r.score|default:"-" }}/{{ r.total_questions }}</span>
+                {% if r.prize_won %}
+                <span class="lb-prize">🏆 {{ r.prize_won }} G</span>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="challenge-result-page">
+  <div class="result-card {% if champion and champion.id == participant.id %}result-gold{% endif %}">
+    <div class="result-emoji">🏆</div>
+    <h1 class="result-title">{{ match.title }} — Rezilta</h1>
+    <p class="result-subtitle">{{ participant.player_name }}</p>
+    <div class="result-score"><span class="score-big">{{ participant.score|default:0 }}</span><span class="score-divider">/</span><span class="score-total">{{ participant.total_questions }}</span></div>
+    {% if participant.position %}
+    <p style="color:var(--gold);font-size:14px;font-weight:800;margin-top:8px;">Pozisyon #{{ participant.position }}</p>
+    {% endif %}
+    {% if participant.prize_won %}
+    <div style="margin:16px 0 4px;padding:14px;border-radius:14px;background:rgba(255,209,102,0.08);border:1px solid rgba(255,209,102,0.18);">
+      <span style="display:block;color:var(--text-muted);font-size:12px;font-weight:700;">Prim ou</span>
+      <strong style="color:var(--gold);font-size:24px;">{{ participant.prize_won|floatformat:0 }} G</strong>
+    </div>
+    {% endif %}
+    {% if participant.time_taken_seconds %}
+    <p style="color:var(--text-muted);font-size:13px;">⏱ {{ participant.time_formatted }}</p>
+    {% endif %}
+
+    {% if champion %}
+    <section style="margin:24px 0;padding:20px;background:rgba(255,215,0,0.06);border-radius:14px;border:1px solid rgba(255,215,0,0.15);">
+      <div style="font-size:48px;margin-bottom:8px;">👑</div>
+      <h2 style="font-size:18px;font-weight:800;">Champion: {{ champion.player_name }}</h2>
+      <p style="color:var(--accent);font-weight:700;">{{ champion.score }}/{{ champion.total_questions }}</p>
+      {% if champion.time_taken_seconds %}
+      <p style="color:var(--text-muted);font-size:12px;">⏱ {{ champion.time_formatted }}</p>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    {% if match.entry_fee > 0 %}
+    <div style="margin-bottom:20px;padding:16px;background:rgba(255,209,102,0.04);border-radius:12px;font-size:13px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
+        <span style="color:var(--gold);">🥇 1ye</span><span style="text-align:right;"><strong>{{ match.first_prize|floatformat:0 }} G</strong></span>
+        <span style="color:#c0c0c0;">🥈 2yèm</span><span style="text-align:right;"><strong>{{ match.second_prize|floatformat:0 }} G</strong></span>
+        <span style="color:#cd7f32;">🥉 3yèm</span><span style="text-align:right;"><strong>{{ match.third_prize|floatformat:0 }} G</strong></span>
+      </div>
+      <p style="font-size:11px;color:var(--text-muted);margin-top:6px;border-top:1px solid rgba(255,255,255,0.06);padding-top:6px;">
+        Total prim: <strong style="color:var(--gold);">{{ match.total_prize_pool|floatformat:0 }} G</strong>
+      </p>
+    </div>
+    {% endif %}
+
+    {% if ranked %}
+    <section>
+      <h3 style="font-size:16px;font-weight:700;margin-bottom:4px;">📊 Classement</h3>
+      <p style="font-size:11px;color:var(--text-muted);margin-bottom:12px;">Klasman: nòt pi wo a genyen. Si egalite, sa ki pi rapid la monte.</p>
+      <div class="leaderboard-mini">
+        <div class="lb-row" style="font-size:11px;color:var(--text-muted);font-weight:600;">
+          <span class="lb-rank">#</span>
+          <span class="lb-name">Non</span>
+          <span>Nòt</span>
+          <span>Prim</span>
+          <span style="margin-left:auto;">Tan</span>
+        </div>
+        {% for p in ranked %}
+        <div class="lb-row {% if forloop.counter == 1 %}lb-gold{% elif forloop.counter == 2 %}lb-silver{% elif forloop.counter == 3 %}lb-bronze{% endif %} {% if p.id == participant.id %}lb-highlight{% endif %}">
+          <span class="lb-rank">#{{ forloop.counter }}</span>
+          <span class="lb-name">{{ p.player_name }}</span>
+          <span>{{ p.score }}/{{ p.total_questions }}</span>
+          <span style="font-size:12px;color:var(--gold);font-weight:800;">{% if p.prize_won %}{{ p.prize_won|floatformat:0 }} G{% else %}—{% endif %}</span>
+          <span style="margin-left:auto;font-size:12px;color:var(--text-muted);">{{ p.time_formatted }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    <div class="result-actions" style="margin-top:20px;">
+      <a href="{% url 'rate_organizer' slug=match.slug %}" class="btn btn-primary">⭐ Note òganizatè</a>
+      <a href="{% url 'home' %}" class="btn btn-outline">Ale nan paj prensipal</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="register-page">
+  <div class="register-card">
+    <h1 class="page-title">⭐ Note Òganizatè</h1>
+    <p class="page-subtitle">Bay yon nòt pou {{ match.organizer.user.username }} (match: {{ match.title }})</p>
+    {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+    <form method="POST">
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="participant_name">Non w (kòm w te enskri a)</label>
+        <input type="text" name="participant_name" id="participant_name" placeholder="Antre non w..." required maxlength="100">
+      </div>
+      <div class="form-group">
+        <label for="rating">Nòt (1-5)</label>
+        <select name="rating" id="rating">
+          <option value="5">⭐⭐⭐⭐⭐ (5) — Ekselan</option>
+          <option value="4">⭐⭐⭐⭐ (4) — Bon</option>
+          <option value="3">⭐⭐⭐ (3) — Mwayen</option>
+          <option value="2">⭐⭐ (2) — Pa bon</option>
+          <option value="1">⭐ (1) — Move</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="comment">Kòmantè (oupsyonèl)</label>
+        <textarea name="comment" id="comment" placeholder="Kisa w panse de match la?" rows="3" style="width:100%;padding:12px;border-radius:12px;border:2px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.04);color:#fff;font-family:inherit;"></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary btn-lg">⭐ Voye nòt la</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

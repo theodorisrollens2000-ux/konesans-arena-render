@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="register-page form-page room-create-page">
+    <div class="register-card form-card">
+        <h1 class="page-title">🏆 Kreye pwòp konkou w</h1>
+        <p class="page-subtitle">Fè pwòp konkou konesans w pou group ou. Plan yo kòmanse depi 50 G.</p>
+
+        {% if error %}
+        <div class="alert alert-error">{{ error }}</div>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="creator_name">Non w / Òganizatè</label>
+                <input type="text" name="creator_name" id="creator_name" placeholder="Antre non w..." required maxlength="50">
+            </div>
+            <div class="form-group">
+                <label for="name">Non konkou a</label>
+                <input type="text" name="name" id="name" placeholder="Eg: Konkou Klas 3yèm A, Defi Legliz Bethel,..." required maxlength="200">
+            </div>
+
+            <div class="plan-selector">
+                <label class="plan-label">Chwazi yon plan</label>
+                <div class="plan-cards">
+                    <label class="plan-card plan-ti" onclick="selectPlan(this, 'ti_konkou')">
+                        <input type="radio" name="plan_type" value="ti_konkou" checked hidden>
+                        <div class="plan-emoji">🎯</div>
+                        <div class="plan-name">Ti Konkou</div>
+                        <div class="plan-price">50 G</div>
+                        <ul class="plan-features">
+                            <li>👥 20 patisipan</li>
+                            <li>📝 10 kesyon</li>
+                            <li>⏱ 24 èdtan</li>
+                            <li>📊 Classement senp</li>
+                            <li>📤 Pataje sou WhatsApp/Facebook</li>
+                        </ul>
+                        <div class="plan-select-btn">Chwazi</div>
+                    </label>
+                    <label class="plan-card plan-standard" onclick="selectPlan(this, 'standard')">
+                        <input type="radio" name="plan_type" value="standard" hidden>
+                        <div class="plan-emoji">🚀</div>
+                        <div class="plan-badge-pop">Pi cho</div>
+                        <div class="plan-name">Standard</div>
+                        <div class="plan-price">100 G</div>
+                        <ul class="plan-features">
+                            <li>👥 50 patisipan</li>
+                            <li>📝 20 kesyon</li>
+                            <li>⏱ 3 jou</li>
+                            <li>📊 Classement otomatik</li>
+                            <li>🏷️ Logo / non òganizatè</li>
+                            <li>📤 Bouton pataj</li>
+                        </ul>
+                        <div class="plan-select-btn">Chwazi</div>
+                    </label>
+                    <label class="plan-card plan-pro" onclick="selectPlan(this, 'pro')">
+                        <input type="radio" name="plan_type" value="pro" hidden>
+                        <div class="plan-emoji">💎</div>
+                        <div class="plan-name">Pro</div>
+                        <div class="plan-price">150 G</div>
+                        <ul class="plan-features">
+                            <li>👥 100 patisipan</li>
+                            <li>📝 30 kesyon</li>
+                            <li>⏱ 7 jou</li>
+                            <li>📊 Classement piblik</li>
+                            <li>🖼️ Logo + Banner</li>
+                            <li>📄 Page sponsor</li>
+                            <li>📥 Exporte lis patisipan</li>
+                        </ul>
+                        <div class="plan-select-btn">Chwazi</div>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="category">Kategori kesyon</label>
+                <select name="category" id="category">
+                    <option value="">📚 Tout kategori</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat.id }}">{{ cat.icon }} {{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="access_code">Kòd aksè (ouvsiyonèl)</label>
+                <input type="text" name="access_code" id="access_code" placeholder="Kòd pou rantre nan konkou a" maxlength="20">
+                <small style="color:var(--text-muted);font-size:12px;">Si ou mete yon kòd, se moun ki gen kòd la kapab jwe.</small>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg">🏆 Kreye konkou a — 50 G</button>
+        </form>
+
+        <div class="room-pricing-info" style="margin-top:20px;">
+            <p>💡 Plan sa yo se pou kreye konkou a. Apre sa, w ap kapab ajoute <strong>options anplis</strong> (logo, banner, sètifika, eltr).</p>
+            <p style="margin-top:8px;color:var(--accent);font-weight:600;">➡️ Si w ap fè moun peye pou patisipe, nou pran 10% sou total la.</p>
+        </div>
+    </div>
+</section>
+
+<style>
+.plan-selector { margin-bottom: 20px; }
+.plan-label { display: block; font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 12px; letter-spacing: 0.3px; }
+.plan-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.plan-card { background: var(--bg-card); border: 2px solid rgba(255,255,255,0.06); border-radius: 14px; padding: 18px 12px; text-align: center; cursor: pointer; transition: all 0.3s; position: relative; overflow: hidden; }
+.plan-card:hover { transform: translateY(-3px); border-color: rgba(255,255,255,0.15); }
+.plan-card.selected { border-color: var(--primary); box-shadow: 0 0 24px var(--primary-glow); }
+.plan-ti.selected { border-color: #FF6B35; }
+.plan-standard.selected { border-color: #B5179E; box-shadow: 0 0 24px rgba(181,23,158,0.3); }
+.plan-pro.selected { border-color: #FFD166; box-shadow: 0 0 24px rgba(255,209,102,0.3); }
+.plan-emoji { font-size: 32px; margin-bottom: 6px; }
+.plan-badge-pop { position: absolute; top: 8px; right: -20px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; font-size: 9px; font-weight: 800; padding: 3px 24px; transform: rotate(45deg); text-transform: uppercase; letter-spacing: 0.5px; }
+.plan-name { font-size: 15px; font-weight: 800; margin-bottom: 4px; }
+.plan-price { font-size: 24px; font-weight: 900; margin-bottom: 10px; }
+.plan-ti .plan-price { color: #FF6B35; }
+.plan-standard .plan-price { color: #B5179E; }
+.plan-pro .plan-price { color: #FFD166; }
+.plan-features { list-style: none; padding: 0; margin: 0 0 12px; text-align: left; }
+.plan-features li { font-size: 11px; color: var(--text-muted); padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,0.03); }
+.plan-features li:last-child { border-bottom: none; }
+.plan-select-btn { display: inline-block; padding: 6px 16px; border-radius: 8px; font-size: 12px; font-weight: 700; background: rgba(255,255,255,0.06); color: var(--text-muted); transition: all 0.3s; }
+.plan-card.selected .plan-select-btn { background: var(--primary); color: #fff; }
+@media (max-width: 600px) { .plan-cards { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+function selectPlan(el, value) {
+    document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    el.querySelector('input[type="radio"]').checked = true;
+    const prices = {'ti_konkou': 50, 'standard': 100, 'pro': 150};
+    document.querySelector('button[type="submit"]').innerHTML = '🏆 Kreye konkou a — ' + prices[value] + ' G';
+}
+</script>
+{% endblock %}

@@ -1,0 +1,51 @@
+services:
+  - type: web
+    name: konesans-arena-api
+    runtime: python
+    plan: starter
+    buildCommand: "pip install -r requirements.txt && python manage.py collectstatic --noinput"
+    startCommand: "python manage.py migrate --noinput && gunicorn kb.wsgi:application --bind 0.0.0.0:$PORT"
+    autoDeploy: false
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: konesans-arena-db
+          property: connectionString
+      - key: DATABASE_SSL_REQUIRE
+        value: "True"
+      - key: STATICFILES_STORAGE_BACKEND
+        value: "whitenoise.storage.CompressedManifestStaticFilesStorage"
+      - key: WHITENOISE_MANIFEST_STRICT
+        value: "True"
+      - key: ALLOWED_HOSTS
+        value: "konesans-arena-api.onrender.com"
+      - key: CSRF_TRUSTED_ORIGINS
+        value: "https://konesans-arena.vercel.app"
+      - key: CORS_ALLOWED_ORIGINS
+        value: "https://konesans-arena.vercel.app"
+      - key: FRONTEND_BASE_URL
+        value: "https://konesans-arena.vercel.app"
+      - key: SECURE_SSL_REDIRECT
+        value: "True"
+      - key: SESSION_COOKIE_SECURE
+        value: "True"
+      - key: CSRF_COOKIE_SECURE
+        value: "True"
+      - key: SECURE_HSTS_SECONDS
+        value: "31536000"
+      - key: SECURE_HSTS_INCLUDE_SUBDOMAINS
+        value: "True"
+      - key: SECURE_HSTS_PRELOAD
+        value: "True"
+    disk:
+      name: konesans-media
+      mountPath: /opt/render/project/src/media
+      sizeGB: 1
+
+databases:
+  - name: konesans-arena-db
+    plan: starter

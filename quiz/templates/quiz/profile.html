@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="player-profile-page">
+    <div class="profile-header-card">
+        <div class="profile-avatar">{{ profile.player_name|first|upper }}</div>
+        <h1 class="profile-name">{{ profile.player_name }}</h1>
+        <p class="profile-stats-line">
+            🎮 {{ profile.games_played }} jwèt • 🏆 {{ profile.best_score }} pwen pi bon • 🥇 {{ profile.tournaments_won }} tounwa
+        </p>
+    </div>
+
+    <div class="profile-stats-grid">
+        <div class="profile-stat-card">
+            <div class="ps-value">{{ profile.games_played }}</div>
+            <div class="ps-label">Jwèt jwe</div>
+        </div>
+        <div class="profile-stat-card">
+            <div class="ps-value">{{ profile.best_score }}</div>
+            <div class="ps-label">Pi bon score</div>
+        </div>
+        <div class="profile-stat-card">
+            <div class="ps-value">{{ profile.tournaments_played }}</div>
+            <div class="ps-label">Tounwa</div>
+        </div>
+        <div class="profile-stat-card">
+            <div class="ps-value">{{ profile.total_earnings }} G</div>
+            <div class="ps-label">Lajan genyen</div>
+        </div>
+    </div>
+
+    {% if recent %}
+    <section class="profile-section">
+        <h2>🕹️ Dènye jwèt</h2>
+        <div class="profile-list">
+            {% for s in recent %}
+            <a href="{% url 'quiz_result' session_id=s.session_id %}" class="profile-list-item">
+                <span class="pli-date">{{ s.created_at|date:"d M" }}</span>
+                <span class="pli-score">{{ s.score }}/{{ s.total_questions }}</span>
+                <span class="pli-category">{{ s.category.name|default:"Tout" }}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {% if tournaments %}
+    <section class="profile-section">
+        <h2>🏁 Tounwa yo</h2>
+        <div class="profile-list">
+            {% for t in tournaments %}
+            <a href="{% url 'tournament_result' slug=t.tournament.slug reg_id=t.id %}" class="profile-list-item">
+                <span class="pli-date">{{ t.tournament.date_event|date:"d M" }}</span>
+                <span class="pli-score">{{ t.score|default:"-" }}/{{ t.total_questions }}</span>
+                <span class="pli-category">{{ t.tournament.title|truncatewords:3 }}</span>
+                {% if t.position %}
+                <span class="pli-position">#{{ t.position }}</span>
+                {% endif %}
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</section>
+{% endblock %}

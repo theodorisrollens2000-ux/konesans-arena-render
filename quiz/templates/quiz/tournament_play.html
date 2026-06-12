@@ -1,0 +1,244 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="quiz-container" data-tournament-slug="{{ tournament.slug }}" data-session-id="{{ registration.session_id }}" data-current-question-id="{{ question.id }}" data-time-limit="{{ time_limit }}">
+    <div class="quiz-header">
+        <div class="quiz-player">🏁 {{ tournament.title }}</div>
+        <div class="quiz-score">
+            Score: <span id="score">{{ registration.score|default:0 }}</span>/<span id="total">{{ max_score }}</span>
+        </div>
+    </div>
+
+    <div class="quiz-player-name">{{ registration.player_name }}</div>
+
+    <div class="quiz-progress">
+        <div class="progress-bar" id="progress-bar" style="width: 0%"></div>
+    </div>
+
+    <div class="timer-section">
+        <div class="timer-bar" id="timer-bar">
+            <div class="timer-fill" id="timer-fill"></div>
+        </div>
+        <div class="timer-text" id="timer-text">{{ time_limit }}</div>
+    </div>
+
+    <div class="question-card" id="question-card">
+        <div class="question-meta">
+            <span class="q-count">Kesyon <span id="q-index">{{ question_index|add:1 }}</span>/{{ total }}</span>
+        </div>
+        <h2 class="question-text" id="question-text">{{ question.text }}</h2>
+        <div class="options-grid" id="options-grid">
+            <button class="option-btn" data-key="a" onclick="selectOptionTournament(this)">
+                <span class="option-key">A</span>
+                <span class="option-text">{{ question.option_a }}</span>
+            </button>
+            <button class="option-btn" data-key="b" onclick="selectOptionTournament(this)">
+                <span class="option-key">B</span>
+                <span class="option-text">{{ question.option_b }}</span>
+            </button>
+            <button class="option-btn" data-key="c" onclick="selectOptionTournament(this)">
+                <span class="option-key">C</span>
+                <span class="option-text">{{ question.option_c }}</span>
+            </button>
+            <button class="option-btn" data-key="d" onclick="selectOptionTournament(this)">
+                <span class="option-key">D</span>
+                <span class="option-text">{{ question.option_d }}</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="feedback-overlay" id="feedback-overlay" style="display:none;">
+        <div class="feedback-card" id="feedback-card">
+            <div class="feedback-icon" id="feedback-icon"></div>
+            <p class="feedback-text" id="feedback-text"></p>
+            <p class="feedback-explanation" id="feedback-explanation"></p>
+            <button class="btn btn-primary" id="next-btn" onclick="nextTournamentQuestion()">Apre →</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentScore = {{ registration.score|default:0 }};
+let timerInterval = null;
+let isAnswered = false;
+let timeLeft = {{ time_limit }};
+
+function getSessionId() {
+    return document.querySelector('.quiz-container').dataset.sessionId;
+}
+
+function getCurrentQuestionId() {
+    const qc = document.querySelector('.quiz-container');
+    return qc ? parseInt(qc.dataset.currentQuestionId) : null;
+}
+
+function setCurrentQuestionId(id) {
+    const qc = document.querySelector('.quiz-container');
+    if (qc) qc.dataset.currentQuestionId = id;
+}
+
+function updateProgress(index, total) {
+    const pct = (index / total) * 100;
+    const bar = document.getElementById('progress-bar');
+    if (bar) bar.style.width = pct + '%';
+    const qi = document.getElementById('q-index');
+    if (qi) qi.textContent = index + 1;
+}
+
+function updateScore(score) {
+    const el = document.getElementById('score');
+    if (el) el.textContent = score;
+}
+
+function getTimeLimit() {
+    const qc = document.querySelector('.quiz-container');
+    const configured = qc ? parseInt(qc.dataset.timeLimit, 10) : 30;
+    return Number.isFinite(configured) && configured > 0 ? configured : 30;
+}
+
+function setTimeLimit(limit) {
+    const parsed = parseInt(limit, 10);
+    const resolved = Number.isFinite(parsed) && parsed > 0 ? parsed : 30;
+    const qc = document.querySelector('.quiz-container');
+    if (qc) qc.dataset.timeLimit = resolved;
+    const timerText = document.getElementById('timer-text');
+    if (timerText) timerText.textContent = resolved;
+    return resolved;
+}
+
+function disableOptions() {
+    document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+}
+
+function enableOptions() {
+    document.querySelectorAll('.option-btn').forEach(b => b.disabled = false);
+}
+
+function startTimer(limit = null) {
+    const duration = setTimeLimit(limit || getTimeLimit());
+    timeLeft = duration;
+    isAnswered = false;
+    const timerFill = document.getElementById('timer-fill');
+    const timerText = document.getElementById('timer-text');
+    timerFill.style.width = '100%';
+    timerFill.className = 'timer-fill';
+    timerText.textContent = timeLeft;
+    timerText.className = 'timer-text';
+    if (timerInterval) clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+        timeLeft--;
+        const pct = (timeLeft / duration) * 100;
+        timerFill.style.width = pct + '%';
+        timerText.textContent = timeLeft;
+        if (timeLeft <= 10) { timerFill.className = 'timer-fill warning'; timerText.className = 'timer-text warning'; }
+        if (timeLeft <= 5) { timerFill.className = 'timer-fill danger'; timerText.className = 'timer-text danger'; }
+        if (timeLeft <= 0) { clearInterval(timerInterval); handleTimeout(); }
+    }, 1000);
+}
+
+function handleTimeout() {
+    if (isAnswered) return;
+    isAnswered = true;
+    disableOptions();
+    const qId = getCurrentQuestionId();
+    if (qId) submitTournamentAnswer(qId, '');
+}
+
+function scoreLine(data) {
+    if (!data || data.points_awarded === undefined || data.question_points === undefined) return '';
+    const answeredIn = data.answered_in !== undefined ? ` • ${data.answered_in}s` : '';
+    if (data.correct) return `+${data.points_awarded}/${data.question_points} pwen${answeredIn}`;
+    return `0/${data.question_points} pwen${answeredIn}`;
+}
+
+function showFeedback(isCorrect, correctAnswer, explanation, scoreMeta = null) {
+    const overlay = document.getElementById('feedback-overlay');
+    const icon = document.getElementById('feedback-icon');
+    const text = document.getElementById('feedback-text');
+    const expl = document.getElementById('feedback-explanation');
+    overlay.style.display = 'flex';
+    if (isCorrect) { icon.textContent = '✅'; text.textContent = 'Kòrèk!'; text.style.color = '#06D6A0'; }
+    else { icon.textContent = '❌'; text.textContent = 'Repons se: ' + correctAnswer.toUpperCase(); text.style.color = '#EF476F'; }
+    const scoring = scoreLine(scoreMeta);
+    expl.textContent = scoring ? `${scoring}${explanation ? ' — ' + explanation : ''}` : (explanation || '');
+    document.querySelectorAll('.option-btn').forEach(btn => {
+        if (btn.dataset.key === correctAnswer) btn.classList.add('correct');
+        if (btn.classList.contains('selected') && btn.dataset.key !== correctAnswer) btn.classList.add('wrong');
+    });
+}
+
+function selectOptionTournament(btn) {
+    if (isAnswered) return;
+    isAnswered = true;
+    clearInterval(timerInterval);
+    document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    disableOptions();
+    submitTournamentAnswer(btn.dataset.key, btn.dataset.key);
+}
+
+function getCSRFToken() {
+    const cookies = document.cookie.split(';');
+    for (let c of cookies) {
+        c = c.trim();
+        if (c.startsWith('csrftoken=')) return decodeURIComponent(c.substring(10));
+    }
+    return '';
+}
+
+function submitTournamentAnswer(key, answer) {
+    const slug = document.querySelector('.quiz-container').dataset.tournamentSlug;
+    const sessionId = getSessionId();
+    const qId = getCurrentQuestionId();
+    if (!sessionId || !qId) return;
+    fetch('/tournoi/' + slug + '/api/submit/' + sessionId + '/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCSRFToken() },
+        body: JSON.stringify({ question_id: qId, answer: answer })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.correct !== undefined) {
+            if (typeof data.score === 'number') currentScore = data.score;
+            else if (data.correct) currentScore++;
+            updateScore(currentScore);
+            showFeedback(data.correct, data.correct_answer, data.explanation, data);
+        }
+        if (data.done) {
+            document.getElementById('next-btn').onclick = function() { window.location.href = data.redirect; };
+        } else if (data.next_question) {
+            document.getElementById('next-btn').onclick = function() {
+                loadNext(data.next_question, data.question_index, data.total);
+            };
+        }
+    });
+}
+
+function loadNext(qData, index, total) {
+    document.getElementById('feedback-overlay').style.display = 'none';
+    document.querySelectorAll('.option-btn').forEach(b => { b.className = 'option-btn'; b.disabled = false; });
+    document.getElementById('question-text').textContent = qData.text;
+    const btns = document.querySelectorAll('.option-btn');
+    const opts = qData.options;
+    btns.forEach((btn, i) => {
+        if (opts[i]) {
+            btn.dataset.key = opts[i].key;
+            btn.querySelector('.option-key').textContent = opts[i].key.toUpperCase();
+            btn.querySelector('.option-text').textContent = opts[i].text;
+        }
+    });
+    setCurrentQuestionId(qData.id);
+    updateProgress(index, total);
+    startTimer(qData.time_limit);
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const qc = document.querySelector('.quiz-container');
+    if (qc && qc.dataset.currentQuestionId) {
+        setCurrentQuestionId(parseInt(qc.dataset.currentQuestionId));
+    }
+    startTimer();
+});
+</script>
+{% endblock %}

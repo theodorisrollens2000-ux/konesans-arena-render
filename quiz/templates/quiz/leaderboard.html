@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="lb-page">
+    <h1 class="page-title">🏆 Classement</h1>
+
+    <div class="period-tabs">
+        <a href="?period=today" class="period-tab {% if period == 'today' %}active{% endif %}">Jodi a</a>
+        <a href="?period=weekly" class="period-tab {% if period == 'weekly' %}active{% endif %}">Semèn nan</a>
+        <a href="?period=all" class="period-tab {% if period == 'all' %}active{% endif %}">Tout tan</a>
+    </div>
+
+    {% if sessions %}
+    <div class="leaderboard-full">
+        {% for s in sessions %}
+        <div class="lb-full-row {% if forloop.counter == 1 %}lb-gold{% elif forloop.counter == 2 %}lb-silver{% elif forloop.counter == 3 %}lb-bronze{% endif %}">
+            <span class="lb-rank">
+                {% if forloop.counter == 1 %}🥇
+                {% elif forloop.counter == 2 %}🥈
+                {% elif forloop.counter == 3 %}🥉
+                {% else %}#{{ forloop.counter }}
+                {% endif %}
+            </span>
+            <span class="lb-name">{{ s.player_name }}</span>
+            <span class="lb-score">{{ s.best_score }} pwen</span>
+            <span class="lb-games">{{ s.games_played }} game{{ s.games_played|pluralize }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>Pokenn moun nan classement sa a ankò.</p>
+        <a href="{% url 'home' %}" class="btn btn-primary">Vin premye a →</a>
+    </div>
+    {% endif %}
+
+    <div class="lb-cta">
+        <a href="{% url 'create_challenge' %}" class="btn btn-outline">⚔️ Defye yon zanmi</a>
+    </div>
+</section>
+{% endblock %}

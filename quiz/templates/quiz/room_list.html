@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="lb-page">
+    <h1 class="page-title">🏆 Konkou</h1>
+    <p class="page-subtitle">Kreye pwòp konkou konesans ou pou klas, legliz, group WhatsApp, oswa zanmi w. Plan yo kòmanse depi 50 G.</p>
+
+    <div class="lb-cta" style="margin-bottom:24px;">
+        <a href="{% url 'room_create' %}" class="btn btn-primary btn-lg">🏆 Kreye yon konkou</a>
+    </div>
+
+    {% if featured %}
+    <section style="margin-bottom:24px;">
+        <h2 style="font-size:16px;font-weight:700;margin-bottom:12px;text-align:left;">⭐ Konkou an vedèt</h2>
+        <div class="room-grid">
+            {% for room in featured %}
+            <a href="{% url 'room_play_setup' room_id=room.room_id %}" class="room-card-link">
+                <div class="room-card" style="border-color:rgba(255,209,102,0.2);">
+                    <div class="room-type-badge" style="background:rgba(255,209,102,0.12);color:var(--accent);">{{ room.get_plan_type_display }}</div>
+                    <div class="room-name">{{ room.name }}</div>
+                    <div class="room-creator">Pa {{ room.creator_name }}</div>
+                    <div class="room-meta">
+                        <span>💰 {{ room.price }} G</span>
+                        <span>👥 {{ room.player_count }}/{{ room.max_members }}</span>
+                        <span>📝 {{ room.total_questions }} kesyon</span>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <section>
+        <h2 style="font-size:16px;font-weight:700;margin-bottom:12px;text-align:left;">Tout konkou</h2>
+        {% if rooms %}
+        <div class="room-grid">
+            {% for room in rooms %}
+            <a href="{% url 'room_play_setup' room_id=room.room_id %}" class="room-card-link">
+                <div class="room-card">
+                    <div class="room-type-badge">{{ room.get_plan_type_display }}</div>
+                    <div class="room-name">{{ room.name }}</div>
+                    <div class="room-creator">Pa {{ room.creator_name }}</div>
+                    <div class="room-meta">
+                        <span>💰 {{ room.price }} G</span>
+                        <span>👥 {{ room.player_count }}/{{ room.max_members }}</span>
+                        <span>📝 {{ room.total_questions }} kesyon</span>
+                    </div>
+                    {% if room.is_expired %}
+                    <div style="font-size:11px;color:var(--danger);margin-top:6px;">⏰ Ekspire</div>
+                    {% endif %}
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <p>Pokenn konkou kreye ankò. Se ou kap premye!</p>
+        </div>
+        {% endif %}
+    </section>
+</section>
+{% endblock %}

@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="match-detail-page">
+  <div class="match-header">
+    <span class="badge {% if match.status == 'in_progress' %}badge-live{% elif match.status == 'pending' %}badge-open{% elif match.status == 'completed' %}badge-closed{% else %}badge-purple{% endif %}">{{ match.get_status_display }}</span>
+    {% if match.is_training %}<span class="badge badge-free mt-sm">🏋️ Lib</span>{% endif %}
+    <div style="display:flex;align-items:center;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <h1 class="match-title">{{ match.title }}</h1>
+      <span style="font-size:13px;color:var(--gold);">⭐ {{ match.organizer.average_rating|floatformat:1 }} ({{ match.organizer.total_ratings }})</span>
+    </div>
+    <p style="font-size:13px;color:var(--muted);">{{ match.description|default:"Pa gen deskripsyon." }}</p>
+    {% if match.rules %}
+    <div class="disclaimer" style="text-align:left;margin-top:10px;">
+      <strong>📜 Règleman:</strong> {{ match.rules|linebreaksbr }}
+    </div>
+    {% endif %}
+    {% if match.age_limit %}
+    <p style="font-size:12px;color:var(--muted);margin-top:8px;">🔞 Limit laj: {{ match.age_limit }} ane +</p>
+    {% endif %}
+  </div>
+
+  {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+
+  <div class="match-info-grid">
+    <div class="match-info-card"><div class="match-info-label">Patisipan</div><div class="match-info-value">{{ filled }}/{{ total_slots }}</div></div>
+    <div class="match-info-card"><div class="match-info-label">Moun ki fini</div><div class="match-info-value">{{ match.finishers_count }}</div></div>
+    <div class="match-info-card"><div class="match-info-label">Kesyon</div><div class="match-info-value">{{ match.total_questions }}</div></div>
+    <div class="match-info-card"><div class="match-info-label">Durée</div><div class="match-info-value">{{ match.quiz_duration_minutes }} min</div></div>
+    <div class="match-info-card"><div class="match-info-label">Tan/kesyon</div><div class="match-info-value">{{ match.time_per_question }}s</div></div>
+    <div class="match-info-card"><div class="match-info-label">Ouvè</div><div class="match-info-value">{{ match.scheduled_at|date:"d/m H:i" }}</div></div>
+    <div class="match-info-card"><div class="match-info-label">Fèmen</div><div class="match-info-value">{{ match.close_at|date:"H:i" }}</div></div>
+    <div class="match-info-card"><div class="match-info-label">Klasman</div><div class="match-info-value">{{ match.results_at|date:"H:i" }}</div></div>
+    <div class="match-info-card"><div class="match-info-label">Pri patisipasyon</div><div class="match-info-value">{% if match.entry_fee > 0 %}{{ match.entry_fee }} G{% else %}Gratis{% endif %}</div></div>
+  </div>
+
+  {% if match.scheduled_at > now %}
+  <div style="text-align:center;padding:16px;background:var(--card);border-radius:var(--radius);border:1px solid var(--border);margin-bottom:20px;">
+    <div style="font-size:32px;font-weight:800;color:var(--accent);" id="timer-org">--:--:--</div>
+    <div style="font-size:13px;color:var(--muted);">anvan match la lanse</div>
+  </div>
+  <script>
+  (function(){
+    const target = new Date("{{ match.scheduled_at|date:'c' }}").getTime();
+    function tick(){
+      const now = Date.now();
+      const diff = target - now;
+      if(diff <= 0){ document.getElementById('timer-org').textContent = '00:00:00'; return; }
+      const h = Math.floor(diff/3600000);
+      const m = Math.floor((diff%3600000)/60000);
+      const s = Math.floor((diff%60000)/1000);
+      document.getElementById('timer-org').textContent =
+        String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+    }
+    tick();
+    setInterval(tick,1000);
+  })();
+  </script>
+  {% endif %}
+
+  {% if match.entry_fee > 0 %}
+  <div style="padding:16px;background:var(--card);border-radius:var(--radius-lg);border:1px solid var(--gold-muted);margin-bottom:20px;">
+    <h3 style="font-size:14px;font-weight:700;margin-bottom:10px;">💰 Distribisyon prim</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;">
+      <div style="color:var(--gold);">🥇 1ye pri <strong>{{ match.first_prize_pct }}%</strong></div>
+      <div style="text-align:right;">≈ <strong>{{ match.first_prize|floatformat:0 }} G</strong></div>
+      <div style="color:#c0c0c0;">🥈 2yèm pri <strong>{{ match.second_prize_pct }}%</strong></div>
+      <div style="text-align:right;">≈ <strong>{{ match.second_prize|floatformat:0 }} G</strong></div>
+      <div style="color:#cd7f32;">🥉 3yèm pri <strong>{{ match.third_prize_pct }}%</strong></div>
+      <div style="text-align:right;">≈ <strong>{{ match.third_prize|floatformat:0 }} G</strong></div>
+      <div style="color:var(--muted);">🏛️ Platfòm <strong>{{ match.platform_fee_pct }}%</strong></div>
+      <div style="text-align:right;color:var(--muted);">≈ <strong>{{ match.platform_fee|floatformat:0 }} G</strong></div>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin-top:8px;border-top:1px solid var(--border);padding-top:8px;">
+      Total <strong>{{ match.approved_count }} patisipan</strong> × {{ match.entry_fee }} G = <strong style="color:var(--gold);">{{ match.total_prize_pool|floatformat:0 }} G</strong>
+    </p>
+    {% if match.organizer_share_pct > 0 %}
+    <p style="font-size:12px;color:var(--gold);">Pati òganizatè: <strong>{{ match.organizer_share_pct }}%</strong> ≈ <strong>{{ match.organizer_share|floatformat:0 }} G</strong></p>
+    {% endif %}
+    <div class="disclaimer" style="margin:6px 0 0;">⚖️ Jwè yo peye frè antre a sou platfòm nan. Apre rezilta yo soti, prim yo distribiye selon classement ak pousantaj ki parèt la.</div>
+    {% if match.revenue %}
+    <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:12px;">
+      <p style="color:var(--success);">✅ Revni platfòm: <strong>{{ match.revenue.platform_fee_amount|floatformat:0 }} G</strong></p>
+      <p style="color:var(--muted);">Pati òganizatè: <strong>{{ match.revenue.organizer_net|floatformat:0 }} G</strong></p>
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% if user.is_authenticated and match.organizer.user == user %}
+  <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;justify-content:center;">
+    {% if match.status == 'pending' %}
+    <a href="{% url 'launch_match' slug=match.slug %}" class="btn btn-primary" onclick="return confirm('Lanse match la kounye a? Tout patisipan apwouve yo kapab jwe.')">🚀 Lanse match la</a>
+    {% endif %}
+    {% if match.status == 'completed' %}
+    <a href="{% url 'export_match_csv' slug=match.slug %}" class="btn btn-outline">📥 Export CSV</a>
+    {% endif %}
+    {% if match.status == 'pending' %}
+    <a href="{% url 'import_participants_excel' slug=match.slug %}" class="btn btn-outline">📥 Import Excel</a>
+    {% endif %}
+  </div>
+
+  <section>
+    <h2 style="font-size:16px;font-weight:800;margin-bottom:12px;">Patisipan yo</h2>
+    {% if participants %}
+    <div style="display:flex;flex-direction:column;gap:6px;">
+      {% for p in participants %}
+      <div class="lb-row" style="{% if p.status == 'rejected' %}opacity:.5;{% endif %}">
+        <span class="lb-rank">#{{ forloop.counter }}</span>
+        <span class="lb-name">{{ p.player_name }}</span>
+        {% if p.email %}<span style="font-size:11px;color:var(--muted);margin-left:4px;">{{ p.email }}</span>{% endif %}
+        <span style="font-size:10px;color:var(--muted);margin-left:4px;cursor:pointer;" onclick="navigator.clipboard.writeText('{{ request.scheme }}://{{ request.get_host }}{{ p.unique_play_link }}');alert('Link kopye!');">🔗</span>
+        <span style="font-weight:600;font-size:12px;margin-left:auto;">{% if p.status == 'pending' %}🕐{% elif p.status == 'approved' %}✅{% elif p.status == 'rejected' %}❌{% endif %}</span>
+        {% if p.status == 'pending' and match.status == 'pending' %}
+        <a href="{% url 'approve_participant' slug=match.slug participant_id=p.id %}" class="btn btn-ghost btn-sm">✅ Apwouve</a>
+        <a href="{% url 'reject_participant' slug=match.slug participant_id=p.id %}" class="btn btn-ghost btn-sm" style="color:var(--danger);border-color:var(--danger);">❌ Refize</a>
+        {% endif %}
+        {% if p.score is not None %}
+        <span style="font-weight:800;color:var(--accent);margin-left:8px;">{{ p.score }}/{{ p.total_questions }}</span>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state"><p>Pokenn patisipan ankò. Voye len an pou moun enskri.</p></div>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <div style="margin-top:20px;text-align:center;">
+    <p style="font-size:14px;color:var(--muted);margin-bottom:10px;">📤 Len pou patisipan yo:</p>
+    <input type="text" value="{{ request.build_absolute_uri|cut:"/match/"|add:"/jwen/"|add:match.slug }}" class="copy-input" readonly onclick="this.select();" style="max-width:400px;margin:0 auto;">
+    <div style="margin-top:10px;">
+      <a href="https://api.whatsapp.com/send?text=Vin jwe nan {{ match.title }} sou Konesans Battle! {{ request.build_absolute_uri|cut:'/match/'|add:'/jwen/'|add:match.slug }}" target="_blank" class="btn btn-ghost btn-sm">📱 WhatsApp</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

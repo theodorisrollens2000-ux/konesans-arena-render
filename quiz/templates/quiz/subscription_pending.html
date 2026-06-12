@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="payment-confirmation payment-page">
+  <div class="result-card payment-card">
+    <div style="font-size:64px;margin-bottom:16px;">⏳</div>
+    <h1 class="page-title">Demann abònman an resevwa!</h1>
+    <p style="color:var(--text-muted);margin:16px 0;">Administratè a ap verifye paieman an. Yon fwa verifye, abònman w ap aktive.</p>
+    <a href="{% url 'dashboard' %}" class="btn btn-primary">Retounen nan tablo de bò</a>
+  </div>
+</section>
+{% endblock %}

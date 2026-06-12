@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="lb-page">
+    <h1 class="page-title">🏁 Tounwa Konesans</h1>
+    <p class="page-subtitle">Konpetisyon ak prim! Enskri, jwe, genyen.</p>
+
+    {% if tournaments %}
+    <div class="tournament-grid">
+        {% for t in tournaments %}
+        <a href="{% url 'tournament_detail' slug=t.slug %}" class="tournament-card-link">
+            <div class="tournament-card tc-lg">
+                <div class="tc-header">
+                    <div class="tc-badge {% if t.status == 'open' %}tc-open{% elif t.status == 'upcoming' %}tc-upcoming{% elif t.status == 'in_progress' %}tc-live{% else %}tc-closed{% endif %}">
+                        {{ t.get_status_display }}
+                    </div>
+                    <div class="tc-date">{{ t.date_event|date:"d M Y" }}</div>
+                </div>
+                <div class="tc-title">{{ t.title }}</div>
+                <div class="tc-desc">{{ t.description|truncatewords:20 }}</div>
+                <div class="tc-stats">
+                    <div class="tc-stat">
+                        <span class="tc-stat-label">Enskripsyon</span>
+                        <span class="tc-stat-value">{{ t.entry_fee }} G</span>
+                    </div>
+                    <div class="tc-stat">
+                        <span class="tc-stat-label">Patsipan</span>
+                        <span class="tc-stat-value">{{ t.participant_count }}/{{ t.max_participants }}</span>
+                    </div>
+                    <div class="tc-stat">
+                        <span class="tc-stat-label">Kesyon</span>
+                        <span class="tc-stat-value">{{ t.total_questions }}</span>
+                    </div>
+                </div>
+                <div class="tc-prizes">
+                    <span class="prize-1st">🥇 {{ t.prize_1st }} G</span>
+                    <span class="prize-2nd">🥈 {{ t.prize_2nd }} G</span>
+                    <span class="prize-3rd">🥉 {{ t.prize_3rd }} G</span>
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>Pokenn tounwa planifye pou kounye a.</p>
+        <a href="{% url 'home' %}" class="btn btn-primary">Retounen akèy</a>
+    </div>
+    {% endif %}
+
+    {% if past %}
+    <section class="past-tournaments">
+        <h2>📋 Tounwa pase yo</h2>
+        <div class="past-list">
+            {% for t in past %}
+            <a href="{% url 'tournament_detail' slug=t.slug %}" class="past-item">
+                <span class="past-date">{{ t.date_event|date:"d M" }}</span>
+                <span class="past-title">{{ t.title }}</span>
+                <span class="past-winner">🏆 {{ t.registrations.first.player_name|default:"-" }}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</section>
+{% endblock %}
