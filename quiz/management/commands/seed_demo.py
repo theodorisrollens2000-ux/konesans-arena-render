@@ -12,10 +12,12 @@ from quiz.models import (
     Match,
     MatchParticipant,
     OrganizerProfile,
+    OrganizerSubscription,
     PrivateRoom,
     PrivateRoomScore,
     Question,
     Sponsor,
+    SubscriptionPlan,
     Tournament,
     TournamentRegistration,
 )
@@ -84,6 +86,61 @@ class Command(BaseCommand):
                 'credit_balance': 5,
                 'average_rating': 4.8,
                 'total_ratings': 12,
+            },
+        )
+        demo_plan, _ = SubscriptionPlan.objects.update_or_create(
+            name='Demo Premium',
+            defaults={
+                'price_per_month': Decimal('0'),
+                'max_matches_per_month': 50,
+                'max_participants_per_match': 500,
+                'max_questions_per_match': 20,
+                'timer_customizable': True,
+                'import_excel': True,
+                'collect_email_phone': True,
+                'public_ranking': True,
+                'export_results': True,
+                'organizer_logo': True,
+                'question_bank': True,
+                'random_questions': True,
+                'anti_cheat': True,
+                'sponsor_page': True,
+                'winner_certificate': True,
+                'pdf_report': True,
+                'stats_dashboard': True,
+                'priority_support': True,
+                'description': 'Plan demo pou teste kreyasyon match.',
+                'is_active': True,
+            },
+        )
+        OrganizerSubscription.objects.update_or_create(
+            organizer=organizer,
+            plan=demo_plan,
+            defaults={
+                'end_date': now + timedelta(days=30),
+                'payment_verified': True,
+            },
+        )
+
+        public_user, _ = User.objects.get_or_create(username='organizer-demo')
+        public_user.set_password('OrganizerDemo2026!')
+        public_user.email = 'organizer-demo@example.com'
+        public_user.save()
+        public_organizer, _ = OrganizerProfile.objects.update_or_create(
+            user=public_user,
+            defaults={
+                'phone': '509 3400 1111',
+                'credit_balance': 10,
+                'average_rating': 4.9,
+                'total_ratings': 18,
+            },
+        )
+        OrganizerSubscription.objects.update_or_create(
+            organizer=public_organizer,
+            plan=demo_plan,
+            defaults={
+                'end_date': now + timedelta(days=30),
+                'payment_verified': True,
             },
         )
 
