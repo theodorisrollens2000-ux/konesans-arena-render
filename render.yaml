@@ -2,7 +2,7 @@ services:
   - type: web
     name: konesans-arena-api
     runtime: python
-    plan: starter
+    plan: free
     buildCommand: "pip install -r requirements.txt && python manage.py collectstatic --noinput"
     startCommand: "python manage.py migrate --noinput && python manage.py seed_subscriptions && python manage.py seed_services && python manage.py seed_demo && python seed_more_questions.py && gunicorn kb.wsgi:application --bind 0.0.0.0:$PORT"
     autoDeploy: false
@@ -11,12 +11,6 @@ services:
         generateValue: true
       - key: DEBUG
         value: "False"
-      - key: DATABASE_URL
-        fromDatabase:
-          name: konesans-arena-db
-          property: connectionString
-      - key: DATABASE_SSL_REQUIRE
-        value: "True"
       - key: STATICFILES_STORAGE_BACKEND
         value: "whitenoise.storage.CompressedManifestStaticFilesStorage"
       - key: WHITENOISE_MANIFEST_STRICT
@@ -41,11 +35,3 @@ services:
         value: "True"
       - key: SECURE_HSTS_PRELOAD
         value: "True"
-    disk:
-      name: konesans-media
-      mountPath: /opt/render/project/src/media
-      sizeGB: 1
-
-databases:
-  - name: konesans-arena-db
-    plan: starter
